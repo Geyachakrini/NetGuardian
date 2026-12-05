@@ -1,0 +1,242 @@
+import json
+from datetime import datetime, timezone
+from typing import List
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session, joinedload
+
+from app.database import get_db
+from app.models.learning import Course, Lesson, User, UserProgress
+from app.schemas.learning import (
+    CourseDetail,
+    CourseSummary,
+    LessonBase,
+    ProgressItem,
+    ProgressUpdateRequest,
+    UserProfile,
+)
+
+router = APIRouter(tags=["Learning"])
+
+
+def _get_active_user(db: Session) -> User:
+    user = db.query(User).order_by(User.id.asc()).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="No student profile found in database.",
+        )
+    return user
+
+
+def _serialize_lesson(lesson: Lesson) -> LessonBase:
+    return LessonBase(
+        id=lesson.id,
+        course_id=lesson.course_id,
+        order_index=lesson.order_index,
+        title=lesson.title,
+        summary=lesson.summary,
+        content_markdown=lesson.content_markdown,
+        duration_minutes=lesson.duration_minutes,
+        estimated_size_kb=lesson.estimated_size_kb,
+        priority=lesson.priority,
+        quiz_question=lesson.quiz_question,
+        quiz_options=json.loads(lesson.quiz_options_json),
+        quiz_correct_index=lesson.quiz_correct_index,
+    )
+
+
+@router.get("/profile", response_model=UserProfile)
+def get_profile(db: Session = Depends(get_db)) -> UserProfile:
+    return UserProfile.model_validate(_get_active_user(db))
+
+
+@router.get("/courses", response_model=List[CourseSummary])
+def list_courses(db: Session = Depends(get_db)) -> List[CourseSummary]:
+    user = _get_active_user(db)
+    courses = db.query(Course).options(joinedload(Course.lessons)).order_by(Course.id.asc()).all()
+    progress_rows = db.query(UserProgress).filter(UserProgress.user_id == user.id).all()
+    progress_by_lesson = {row.lesson_id: row for row in progress_rows}
+
+    result: List[CourseSummary] = []
+    for course in courses:
+        total_lessons = len(course.lessons)
+        completed_count = sum(
+            1 for lesson in course.lessons if progress_by_lesson.get(lesson.id) and progress_by_lesson[lesson.id].completed
+        )
+        if total_lessons > 0:
+            avg_pct = round(
+                sum(
+                    progress_by_lesson[lesson.id].progress_percent if lesson.id in progress_by_lesson else 0
+                    for lesson in course.lessons
+                )
+                / total_lessons
+            )
+        else:
+            avg_pct = 0
+
+        result.append(
+            CourseSummary(
+                id=course.id,
+                slug=course.slug,
+                title=course.title,
+                description=course.description,
+                instructor=course.instructor,
+                category=course.category,
+                difficulty=course.difficulty,
+                estimated_hours=course.estimated_hours,
+                lesson_count=total_lessons,
+                completed_lessons=completed_count,
+                progress_percent=avg_pct,
+            )
+        )
+    return result
+
+
+@router.get("/courses/{course_id}", response_model=CourseDetail)
+def get_course_detail(course_id: int, db: Session = Depends(get_db)) -> CourseDetail:
+    user = _get_active_user(db)
+    course = (
+        db.query(Course)
+        .options(joinedload(Course.lessons))
+        .filter(Course.id == course_id)
+        .first()
+    )
+    if not course:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found.")
+
+    progress_rows = db.query(UserProgress).filter(UserProgress.user_id == user.id).all()
+    progress_by_lesson = {row.lesson_id: row for row in progress_rows}
+
+    total_lessons = len(course.lessons)
+    completed_count = sum(
+        1 for lesson in course.lessons if progress_by_lesson.get(lesson.id) and progress_by_lesson[lesson.id].completed
+    )
+    avg_pct = (
+        round(
+            sum(
+                progress_by_lesson[lesson.id].progress_percent if lesson.id in progress_by_lesson else 0
+                for lesson in course.lessons
+            )
+            / total_lessons
+        )
+        if total_lessons > 0
+        else 0
+    )
+
+    return CourseDetail(
+        id=course.id,
+        slug=course.slug,
+        title=course.title,
+        description=course.description,
+        instructor=course.instructor,
+        category=course.category,
+        difficulty=course.difficulty,
+        estimated_hours=course.estimated_hours,
+        lesson_count=total_lessons,
+        completed_lessons=completed_count,
+        progress_percent=avg_pct,
+        lessons=[_serialize_lesson(lesson) for lesson in course.lessons],
+    )
+
+
+@router.get("/lessons", response_model=List[LessonBase])
+def list_lessons(course_id: int | None = None, db: Session = Depends(get_db)) -> List[LessonBase]:
+    query = db.query(Lesson).order_by(Lesson.course_id.asc(), Lesson.order_index.asc())
+    if course_id is not None:
+        query = query.filter(Lesson.course_id == course_id)
+    lessons = query.all()
+    return [_serialize_lesson(lesson) for lesson in lessons]
+
+
+@router.get("/progress", response_model=List[ProgressItem])
+def get_progress(db: Session = Depends(get_db)) -> List[ProgressItem]:
+    user = _get_active_user(db)
+    rows = (
+        db.query(UserProgress)
+        .options(joinedload(UserProgress.lesson))
+        .filter(UserProgress.user_id == user.id)
+        .order_by(UserProgress.updated_at.desc())
+        .all()
+    )
+    return [
+        ProgressItem(
+            lesson_id=row.lesson_id,
+            course_id=row.lesson.course_id,
+            completed=row.completed,
+            progress_percent=row.progress_percent,
+            notes=row.notes,
+            selected_quiz_answer=row.selected_quiz_answer,
+            quiz_score=row.quiz_score,
+            version=row.version,
+            last_accessed_at=row.last_accessed_at,
+            updated_at=row.updated_at,
+        )
+        for row in rows
+    ]
+
+
+@router.post("/progress", response_model=ProgressItem)
+def upsert_progress(payload: ProgressUpdateRequest, db: Session = Depends(get_db)) -> ProgressItem:
+    user = _get_active_user(db)
+    lesson = db.query(Lesson).filter(Lesson.id == payload.lesson_id).first()
+    if not lesson:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found.")
+
+    record = (
+        db.query(UserProgress)
+        .filter(UserProgress.user_id == user.id, UserProgress.lesson_id == lesson.id)
+        .first()
+    )
+    now = datetime.now(timezone.utc)
+
+    if record is None:
+        quiz_score = None
+        if payload.selected_quiz_answer is not None:
+            quiz_score = 100 if payload.selected_quiz_answer == lesson.quiz_correct_index else 0
+        record = UserProgress(
+            user_id=user.id,
+            lesson_id=lesson.id,
+            completed=payload.completed if payload.completed is not None else False,
+            progress_percent=payload.progress_percent if payload.progress_percent is not None else 0,
+            notes=payload.notes if payload.notes is not None else "",
+            selected_quiz_answer=payload.selected_quiz_answer,
+            quiz_score=quiz_score,
+            version=1,
+            last_accessed_at=now,
+            updated_at=now,
+        )
+        db.add(record)
+    else:
+        if payload.client_version is not None and payload.client_version < record.version:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Stale progress update: client version {payload.client_version} < server version {record.version}.",
+            )
+        if payload.completed is not None:
+            record.completed = payload.completed
+        if payload.progress_percent is not None:
+            record.progress_percent = payload.progress_percent
+        if payload.notes is not None:
+            record.notes = payload.notes
+        if payload.selected_quiz_answer is not None:
+            record.selected_quiz_answer = payload.selected_quiz_answer
+            record.quiz_score = 100 if payload.selected_quiz_answer == lesson.quiz_correct_index else 0
+        record.version += 1
+        record.last_accessed_at = now
+        record.updated_at = now
+
+    db.commit()
+    db.refresh(record)
+
+    return ProgressItem(
+        lesson_id=record.lesson_id,
+        course_id=lesson.course_id,
+        completed=record.completed,
+        progress_percent=record.progress_percent,
+        notes=record.notes,
+        selected_quiz_answer=record.selected_quiz_answer,
+        quiz_score=record.quiz_score,
+        version=record.version,
+        last_accessed_at=record.last_accessed_at,
+        updated_at=record.updated_at,
+    )
