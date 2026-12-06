@@ -4,6 +4,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session, joinedload
 
+from app.core.deps import get_current_user, get_optional_user
 from app.database import get_db
 from app.models.learning import Course, Lesson, User, UserProgress
 from app.schemas.learning import (
@@ -16,16 +17,6 @@ from app.schemas.learning import (
 )
 
 router = APIRouter(tags=["Learning"])
-
-
-def _get_active_user(db: Session) -> User:
-    user = db.query(User).order_by(User.id.asc()).first()
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="No student profile found in database.",
-        )
-    return user
 
 
 def _serialize_lesson(lesson: Lesson) -> LessonBase:
@@ -46,15 +37,21 @@ def _serialize_lesson(lesson: Lesson) -> LessonBase:
 
 
 @router.get("/profile", response_model=UserProfile)
-def get_profile(db: Session = Depends(get_db)) -> UserProfile:
-    return UserProfile.model_validate(_get_active_user(db))
+def get_profile(current_user: User = Depends(get_current_user)) -> UserProfile:
+    return UserProfile.model_validate(current_user)
 
 
 @router.get("/courses", response_model=List[CourseSummary])
-def list_courses(db: Session = Depends(get_db)) -> List[CourseSummary]:
-    user = _get_active_user(db)
+def list_courses(
+    current_user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+) -> List[CourseSummary]:
     courses = db.query(Course).options(joinedload(Course.lessons)).order_by(Course.id.asc()).all()
-    progress_rows = db.query(UserProgress).filter(UserProgress.user_id == user.id).all()
+    progress_rows = (
+        db.query(UserProgress).filter(UserProgress.user_id == current_user.id).all()
+        if current_user is not None
+        else []
+    )
     progress_by_lesson = {row.lesson_id: row for row in progress_rows}
 
     result: List[CourseSummary] = []
@@ -93,8 +90,11 @@ def list_courses(db: Session = Depends(get_db)) -> List[CourseSummary]:
 
 
 @router.get("/courses/{course_id}", response_model=CourseDetail)
-def get_course_detail(course_id: int, db: Session = Depends(get_db)) -> CourseDetail:
-    user = _get_active_user(db)
+def get_course_detail(
+    course_id: int,
+    current_user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+) -> CourseDetail:
     course = (
         db.query(Course)
         .options(joinedload(Course.lessons))
@@ -104,7 +104,11 @@ def get_course_detail(course_id: int, db: Session = Depends(get_db)) -> CourseDe
     if not course:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Course not found.")
 
-    progress_rows = db.query(UserProgress).filter(UserProgress.user_id == user.id).all()
+    progress_rows = (
+        db.query(UserProgress).filter(UserProgress.user_id == current_user.id).all()
+        if current_user is not None
+        else []
+    )
     progress_by_lesson = {row.lesson_id: row for row in progress_rows}
 
     total_lessons = len(course.lessons)
@@ -149,12 +153,14 @@ def list_lessons(course_id: int | None = None, db: Session = Depends(get_db)) ->
 
 
 @router.get("/progress", response_model=List[ProgressItem])
-def get_progress(db: Session = Depends(get_db)) -> List[ProgressItem]:
-    user = _get_active_user(db)
+def get_progress(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> List[ProgressItem]:
     rows = (
         db.query(UserProgress)
         .options(joinedload(UserProgress.lesson))
-        .filter(UserProgress.user_id == user.id)
+        .filter(UserProgress.user_id == current_user.id)
         .order_by(UserProgress.updated_at.desc())
         .all()
     )
@@ -176,15 +182,18 @@ def get_progress(db: Session = Depends(get_db)) -> List[ProgressItem]:
 
 
 @router.post("/progress", response_model=ProgressItem)
-def upsert_progress(payload: ProgressUpdateRequest, db: Session = Depends(get_db)) -> ProgressItem:
-    user = _get_active_user(db)
+def upsert_progress(
+    payload: ProgressUpdateRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> ProgressItem:
     lesson = db.query(Lesson).filter(Lesson.id == payload.lesson_id).first()
     if not lesson:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lesson not found.")
 
     record = (
         db.query(UserProgress)
-        .filter(UserProgress.user_id == user.id, UserProgress.lesson_id == lesson.id)
+        .filter(UserProgress.user_id == current_user.id, UserProgress.lesson_id == lesson.id)
         .first()
     )
     now = datetime.now(timezone.utc)
@@ -194,7 +203,7 @@ def upsert_progress(payload: ProgressUpdateRequest, db: Session = Depends(get_db
         if payload.selected_quiz_answer is not None:
             quiz_score = 100 if payload.selected_quiz_answer == lesson.quiz_correct_index else 0
         record = UserProgress(
-            user_id=user.id,
+            user_id=current_user.id,
             lesson_id=lesson.id,
             completed=payload.completed if payload.completed is not None else False,
             progress_percent=payload.progress_percent if payload.progress_percent is not None else 0,

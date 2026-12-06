@@ -75,11 +75,19 @@ def test_progress_upsert_and_version_conflict():
     async def _run():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            login_res = await client.post(
+                "/api/auth/login",
+                json={"email_or_username": "alex.rivera", "password": "password123"},
+            )
+            assert login_res.status_code == 200
+            headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
             lessons = (await client.get("/api/lessons")).json()
             target_lesson = lessons[1]
 
             res1 = await client.post(
                 "/api/progress",
+                headers=headers,
                 json={
                     "lesson_id": target_lesson["id"],
                     "completed": True,
@@ -95,6 +103,7 @@ def test_progress_upsert_and_version_conflict():
 
             res2 = await client.post(
                 "/api/progress",
+                headers=headers,
                 json={
                     "lesson_id": target_lesson["id"],
                     "notes": "Updated notes",
@@ -106,6 +115,7 @@ def test_progress_upsert_and_version_conflict():
 
             stale_res = await client.post(
                 "/api/progress",
+                headers=headers,
                 json={
                     "lesson_id": target_lesson["id"],
                     "notes": "Stale overwrite attempt",

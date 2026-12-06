@@ -10,6 +10,7 @@ import {
   HardDriveDownload,
   Layers,
   LayoutDashboard,
+  LogOut,
   Menu,
   RefreshCw,
   Settings,
@@ -19,6 +20,7 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import { useNetwork } from "../context/NetworkContext";
 import { apiClient } from "../services/api";
 
@@ -37,18 +39,13 @@ const NAV_ITEMS = [
 
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user, logout } = useAuth();
   const { latestSample, networkState, isOnline, pendingSyncCount, simulationActive } = useNetwork();
 
   const healthQuery = useQuery({
     queryKey: ["health"],
     queryFn: apiClient.getHealth,
     refetchInterval: 10000,
-    retry: 1,
-  });
-
-  const profileQuery = useQuery({
-    queryKey: ["profile"],
-    queryFn: apiClient.getProfile,
     retry: 1,
   });
 
@@ -199,12 +196,21 @@ export function Layout() {
               </div>
               <div className="hidden md:block text-left">
                 <div className="text-xs font-medium text-slate-200">
-                  {profileQuery.data?.full_name ?? "Loading..."}
+                  {user?.full_name ?? "Student"}
                 </div>
                 <div className="text-[11px] text-slate-500 capitalize">
-                  {profileQuery.data?.role ?? "student"}
+                  {user?.role ?? "student"}
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                title="Sign out"
+                aria-label="Sign out"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-slate-800/70 transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </header>

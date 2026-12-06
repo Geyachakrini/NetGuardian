@@ -1,6 +1,7 @@
 import json
 from sqlalchemy.orm import Session
 
+from app.core.security import hash_password
 from app.models.learning import Course, Lesson, User, UserProgress
 
 
@@ -12,9 +13,13 @@ def seed_initial_data(db: Session) -> None:
             username="alex.rivera",
             full_name="Alex Rivera",
             email="alex.rivera@netguardian.edu",
+            password_hash=hash_password("password123"),
             role="student",
         )
         db.add(user)
+        db.flush()
+    elif not user.password_hash:
+        user.password_hash = hash_password("password123")
         db.flush()
 
     if db.query(Course).count() > 0:

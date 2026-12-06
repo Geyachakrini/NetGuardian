@@ -13,11 +13,14 @@ from app.schemas.sync import (
 )
 
 
-def process_sync_batch(db: Session, batch: SyncBatchRequest) -> SyncBatchResponse:
+def process_sync_batch(
+    db: Session, batch: SyncBatchRequest, user: User | None = None
+) -> SyncBatchResponse:
     """
     Process queued client operations idempotently with version-based conflict detection.
     """
-    user = db.query(User).order_by(User.id.asc()).first()
+    if user is None:
+        user = db.query(User).order_by(User.id.asc()).first()
     results: List[SyncOperationResult] = []
     completed_count = 0
     conflict_count = 0

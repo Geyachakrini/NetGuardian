@@ -1,6 +1,7 @@
 import type {
   AdaptationStatusResponse,
   AnalyticsSummaryResponse,
+  AuthTokenResponse,
   BenchmarkRunItem,
   CourseDetail,
   CourseSummary,
@@ -22,11 +23,22 @@ import type {
 } from "../types";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
+export const AUTH_TOKEN_KEY = "netguardian_auth_token";
+
+export function getStoredAuthToken(): string | null {
+  try {
+    return localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getStoredAuthToken();
   const response = await fetch(`${API_BASE}${path}`, {
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers ?? {}),
     },
     ...init,
@@ -41,6 +53,22 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const apiClient = {
   getHealth: () => request<HealthStatus>("/health"),
+  login: (payload: { email_or_username: string; password: string }) =>
+    request<AuthTokenResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  register: (payload: {
+    username: string;
+    full_name: string;
+    email: string;
+    password: string;
+  }) =>
+    request<AuthTokenResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getMe: () => request<UserProfile>("/auth/me"),
   getProfile: () => request<UserProfile>("/profile"),
   getCourses: () => request<CourseSummary[]>("/courses"),
   getCourseDetail: (courseId: number) => request<CourseDetail>(`/courses/${courseId}`),

@@ -8,12 +8,14 @@ import {
   type ReactNode,
 } from "react";
 import { apiClient } from "../services/api";
+import { apiScheduler } from "../services/apiScheduler";
 import { BrowserNetworkMonitor, deriveClientNetworkState } from "../services/networkMonitor";
 import {
   executeSmartPrefetch,
   getCachedResourceIds,
   getCachedUsageKb,
 } from "../services/prefetchManager";
+import { readNetGuardianSettings } from "../services/settingsStore";
 import { runRecoverySync } from "../services/syncEngine";
 import { offlineDb } from "../storage/db";
 import type {
@@ -223,8 +225,9 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
   const runPrefetchNow = useCallback(
     async (modeOverride?: NetworkMode) => {
       const targetMode = modeOverride ?? adaptationPolicy?.active_mode ?? "DEGRADING";
+      const { budgetKb } = readNetGuardianSettings();
       try {
-        const { plan } = await executeSmartPrefetch(targetMode, 3000);
+        const { plan } = await executeSmartPrefetch(targetMode, budgetKb);
         setLastPrefetchPlan(plan);
         setPrefetchedIds(getCachedResourceIds());
         setCachedUsageKb(getCachedUsageKb());
@@ -267,9 +270,10 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
       });
 
       try {
+        const userSettings = readNetGuardianSettings();
         const prediction = await apiClient.predictNetwork({
           is_simulated: isSimulated,
-          horizon_seconds: 15,
+          horizon_seconds: userSettings.horizonSeconds,
           samples: updatedWindow.length > 0 ? updatedWindow.slice(-8) : [sample],
         });
         setPredictionHistory((p) => [...p.slice(-24), prediction]);
@@ -280,16 +284,18 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
           degradation_probability: prediction.degradation_probability,
           is_online: sample.is_online,
           is_simulated: isSimulated,
-          cooldown_seconds: cooldownSeconds,
+          cooldown_seconds: isSimulated ? cooldownSeconds : userSettings.cooldownSeconds,
         });
         setAdaptationPolicy(adaptation.policy);
         setAdaptationEvents(adaptation.recent_events);
+        apiScheduler.setDeferNonCritical(adaptation.policy.defer_non_critical_api);
 
         if (adaptation.policy.prefetch_enabled && sample.is_online) {
           await runPrefetchNow(adaptation.policy.active_mode);
         }
       } catch {
         if (!sample.is_online) {
+          apiScheduler.setDeferNonCritical(true);
           setAdaptationPolicy((prev) =>
             prev
               ? {

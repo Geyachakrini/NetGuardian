@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/netguardian"
     prediction_horizon_seconds: int = 15
     model_version: str = "rf-v1.0.0"
+    jwt_secret_key: str = "netguardian-dev-secret-change-in-production"
+    jwt_expire_minutes: int = 1440
 
     model_config = SettingsConfigDict(
         env_file=".env",

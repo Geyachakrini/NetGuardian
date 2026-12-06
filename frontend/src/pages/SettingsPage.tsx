@@ -2,24 +2,19 @@ import { useState } from "react";
 import { Settings, Trash2 } from "lucide-react";
 import { useNetwork } from "../context/NetworkContext";
 import { clearPrefetchCache } from "../services/prefetchManager";
+import { readNetGuardianSettings, writeNetGuardianSettings } from "../services/settingsStore";
 
 export function SettingsPage() {
   const { isMonitoring, setIsMonitoring, runPrefetchNow } = useNetwork();
-  const [horizonSeconds, setHorizonSeconds] = useState(15);
-  const [cooldownSeconds, setCooldownSeconds] = useState(12);
-  const [budgetKb, setBudgetKb] = useState(3000);
+  const initial = readNetGuardianSettings();
+  const [horizonSeconds, setHorizonSeconds] = useState(initial.horizonSeconds);
+  const [cooldownSeconds, setCooldownSeconds] = useState(initial.cooldownSeconds);
+  const [budgetKb, setBudgetKb] = useState(initial.budgetKb);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   const handleSave = () => {
-    try {
-      localStorage.setItem(
-        "netguardian_settings",
-        JSON.stringify({ horizonSeconds, cooldownSeconds, budgetKb })
-      );
-      setSavedMsg("Settings saved locally");
-    } catch {
-      setSavedMsg("Unable to persist settings");
-    }
+    writeNetGuardianSettings({ horizonSeconds, cooldownSeconds, budgetKb });
+    setSavedMsg("Settings applied & saved");
   };
 
   return (

@@ -44,6 +44,13 @@ def test_sync_idempotency_and_conflict_handling():
     async def _run():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            login_res = await client.post(
+                "/api/auth/login",
+                json={"email_or_username": "alex.rivera", "password": "password123"},
+            )
+            assert login_res.status_code == 200
+            headers = {"Authorization": f"Bearer {login_res.json()['access_token']}"}
+
             lessons = (await client.get("/api/lessons")).json()
             target_lesson = lessons[1]
 
@@ -61,7 +68,7 @@ def test_sync_idempotency_and_conflict_handling():
                     }
                 ]
             }
-            res1 = await client.post("/api/sync", json=op_payload)
+            res1 = await client.post("/api/sync", headers=headers, json=op_payload)
             assert res1.status_code == 200
             data1 = res1.json()
             assert data1["completed_count"] == 1
@@ -69,7 +76,7 @@ def test_sync_idempotency_and_conflict_handling():
             assert data1["results"][0]["server_version"] == 1
 
             # 2. Re-sending exact same idempotency_key does not duplicate or increment version
-            res2 = await client.post("/api/sync", json=op_payload)
+            res2 = await client.post("/api/sync", headers=headers, json=op_payload)
             assert res2.status_code == 200
             data2 = res2.json()
             assert data2["results"][0]["status"] == "already_processed"
@@ -78,6 +85,7 @@ def test_sync_idempotency_and_conflict_handling():
             # 3. Advance server version to 2
             await client.post(
                 "/api/progress",
+                headers=headers,
                 json={
                     "lesson_id": target_lesson["id"],
                     "notes": "Newer server edit",
@@ -88,6 +96,7 @@ def test_sync_idempotency_and_conflict_handling():
             # 4. Stale client operation with client_version=1 triggers conflict instead of overwriting
             stale_res = await client.post(
                 "/api/sync",
+                headers=headers,
                 json={
                     "operations": [
                         {

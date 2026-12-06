@@ -11,6 +11,7 @@ import {
 import { AdaptiveMediaPlayer } from "../components/AdaptiveMediaPlayer";
 import { useNetwork } from "../context/NetworkContext";
 import { apiClient } from "../services/api";
+import { apiScheduler } from "../services/apiScheduler";
 import { clearPrefetchCache } from "../services/prefetchManager";
 
 function formatShortTime(iso: string): string {
@@ -39,6 +40,7 @@ export function ResourceManagerPage() {
   });
 
   const cachedSet = new Set(prefetchedIds);
+  const schedulerStats = apiScheduler.getStats();
   const planByResourceId = new Map(
     (lastPrefetchPlan?.items ?? []).map((item) => [item.resource.id, item])
   );
@@ -104,7 +106,8 @@ export function ResourceManagerPage() {
             {adaptationPolicy?.media_quality ?? "1080p"}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
-            Sync interval: {adaptationPolicy?.sync_interval_seconds ?? 10}s
+            Sync: {adaptationPolicy?.sync_interval_seconds ?? 10}s • Deferred APIs:{" "}
+            {schedulerStats.deferredQueueLength}
           </div>
         </div>
 

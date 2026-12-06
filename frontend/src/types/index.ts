@@ -297,3 +297,9 @@ export interface AnalyticsSummaryResponse {
   latest_benchmark_pair: BenchmarkRunItem[];
   benchmark_history: BenchmarkRunItem[];
 }
+
+export interface AuthTokenResponse {
+  access_token: string;
+  token_type: string;
+  user: UserProfile;
+}

@@ -204,6 +204,10 @@ export function LearningDashboardPage() {
 
   const activeLessonCached = activeLesson ? cachedLessonIds.has(activeLesson.id) : false;
 
+  const recentProgressEntry = Array.from(mergedProgressMap.values()).sort((a, b) =>
+    b.last_accessed_at.localeCompare(a.last_accessed_at)
+  )[0];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -229,6 +233,30 @@ export function LearningDashboardPage() {
           )}
         </div>
       </div>
+
+      {/* Continue Learning Banner */}
+      {recentProgressEntry && (
+        <div className="rounded-xl bg-gradient-to-r from-cyan-500/10 via-slate-900 to-[#0b1120] border border-cyan-500/25 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="text-xs">
+            <span className="uppercase tracking-wider text-cyan-400 font-semibold">
+              Continue Learning
+            </span>
+            <div className="text-sm text-white font-medium mt-0.5">
+              Resume Lesson #{recentProgressEntry.lesson_id} ({recentProgressEntry.progress_percent}% complete)
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCourseId(recentProgressEntry.course_id);
+              setSelectedLessonId(recentProgressEntry.lesson_id);
+            }}
+            className="px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold transition-colors self-start sm:self-auto"
+          >
+            Jump to Lesson
+          </button>
+        </div>
+      )}
 
       {/* Enrolled Courses */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
