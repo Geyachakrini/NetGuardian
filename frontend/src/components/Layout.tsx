@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -12,6 +12,8 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Pin,
+  PinOff,
   RefreshCw,
   Settings,
   Shield,
@@ -25,7 +27,7 @@ import { useNetwork } from "../context/NetworkContext";
 import { apiClient } from "../services/api";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Overview", icon: LayoutDashboard },
+  { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { to: "/learning", label: "Learning Dashboard", icon: BookOpen },
   { to: "/monitor", label: "Network Monitor", icon: Activity },
   { to: "/predictions", label: "Prediction Engine", icon: BrainCircuit },
@@ -39,8 +41,25 @@ const NAV_ITEMS = [
 
 export function Layout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarHovered, setSidebarHovered] = useState(false);
+  const [sidebarPinned, setSidebarPinned] = useState(false);
   const { user, logout } = useAuth();
   const { latestSample, networkState, isOnline, pendingSyncCount, simulationActive } = useNetwork();
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (sidebarPinned) return;
+      if (e.clientX <= 28) {
+        setSidebarHovered(true);
+      } else if (e.clientX > 276) {
+        setSidebarHovered(false);
+      }
+    };
+    window.addEventListener("mousemove", handleMouseMove);
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, [sidebarPinned]);
+
+  const isDesktopVisible = sidebarPinned || sidebarHovered;
 
   const healthQuery = useQuery({
     queryKey: ["health"],
@@ -53,7 +72,7 @@ export function Layout() {
   const effectiveOnline = isOnline && isBackendReachable;
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-slate-100 flex">
+    <div className="min-h-screen bg-[#0A0E06] text-slate-100 flex">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
@@ -62,32 +81,64 @@ export function Layout() {
         />
       )}
 
+      {/* Left-edge proximity trigger & subtle visual cue on desktop when collapsed */}
+      {!isDesktopVisible && (
+        <div
+          onMouseEnter={() => setSidebarHovered(true)}
+          className="hidden lg:flex fixed inset-y-0 left-0 z-30 w-4 items-center justify-center cursor-pointer group"
+          title="Move cursor here to open navigation"
+        >
+          <div className="w-1 h-16 rounded-full bg-[#2E3D1B] group-hover:bg-[#9DBB5E] transition-colors" />
+        </div>
+      )}
+
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#0b1120] border-r border-slate-800/80 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0 ${
+        onMouseEnter={() => setSidebarHovered(true)}
+        onMouseLeave={() => {
+          if (!sidebarPinned) setSidebarHovered(false);
+        }}
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#121A0B]/95 backdrop-blur-md border-r border-[#2E3D1B]/80 flex flex-col transition-transform duration-200 ease-out shadow-2xl ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        } ${
+          sidebarPinned
+            ? "lg:static lg:translate-x-0 lg:shadow-none"
+            : isDesktopVisible
+            ? "lg:translate-x-0"
+            : "lg:-translate-x-full"
         }`}
       >
-        <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800/80">
+        <div className="h-16 px-5 flex items-center justify-between border-b border-[#2E3D1B]/80">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-sm shadow-cyan-500/20">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#6B8A3A] to-[#3A4A22] flex items-center justify-center shadow-sm shadow-[#6B8A3A]/20">
               <Shield className="w-4 h-4 text-white" />
             </div>
             <div>
               <div className="text-sm font-semibold tracking-tight text-white">NetGuardian</div>
-              <div className="text-[10px] uppercase tracking-wider text-cyan-400/90 font-medium">
+              <div className="text-[10px] uppercase tracking-wider text-[#9DBB5E]/90 font-medium">
                 SNH-WD-04
               </div>
             </div>
           </div>
-          <button
-            type="button"
-            className="lg:hidden text-slate-400 hover:text-white"
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close navigation"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setSidebarPinned((p) => !p)}
+              className="hidden lg:inline-flex p-1.5 rounded-lg text-slate-400 hover:text-[#D4E3AE] hover:bg-[#1B2610] transition-colors"
+              title={sidebarPinned ? "Unpin sidebar (auto-hide)" : "Pin sidebar open"}
+              aria-label={sidebarPinned ? "Unpin sidebar" : "Pin sidebar"}
+            >
+              {sidebarPinned ? <PinOff className="w-4 h-4" /> : <Pin className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              className="lg:hidden text-slate-400 hover:text-white"
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Close navigation"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
@@ -100,8 +151,8 @@ export function Layout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-cyan-500/10 text-cyan-300 border border-cyan-500/25"
-                    : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 border border-transparent"
+                    ? "bg-[#6B8A3A]/10 text-[#D4E3AE] border border-[#6B8A3A]/25"
+                    : "text-slate-400 hover:text-slate-100 hover:bg-[#2E3D1B]/50 border border-transparent"
                 }`
               }
             >
@@ -111,7 +162,7 @@ export function Layout() {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-slate-800/80 text-xs text-slate-400">
+        <div className="p-4 border-t border-[#2E3D1B]/80 text-xs text-slate-400">
           <div className="flex items-center justify-between">
             <span>Architecture</span>
             <span className="text-slate-200 font-medium">Phase 7 (Complete)</span>
@@ -125,11 +176,11 @@ export function Layout() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Navigation Bar */}
-        <header className="h-16 bg-[#0b1120]/90 backdrop-blur-md border-b border-slate-800/80 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-20">
+        <header className="h-16 bg-[#121A0B]/90 backdrop-blur-md border-b border-[#2E3D1B]/80 px-4 lg:px-6 flex items-center justify-between sticky top-0 z-20">
           <div className="flex items-center gap-3">
             <button
               type="button"
-              className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60"
+              className="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-[#2E3D1B]/60"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open navigation"
             >
@@ -161,7 +212,7 @@ export function Layout() {
 
           <div className="flex items-center gap-3 sm:gap-4">
             {/* Online/Offline Indicator */}
-            <div className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+            <div className="flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-[#1B2610] border border-[#2E3D1B]">
               {effectiveOnline ? (
                 <>
                   <Wifi className="w-3.5 h-3.5 text-emerald-400" />
@@ -181,17 +232,17 @@ export function Layout() {
               className={`flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg border transition-colors ${
                 pendingSyncCount > 0
                   ? "bg-amber-500/10 border-amber-500/30 text-amber-300"
-                  : "bg-slate-900 border-slate-800 text-slate-300"
+                  : "bg-[#1B2610] border-[#2E3D1B] text-slate-300"
               }`}
               title="Pending synchronization operations"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${pendingSyncCount > 0 ? "text-amber-400" : "text-cyan-400"}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${pendingSyncCount > 0 ? "text-amber-400" : "text-[#9DBB5E]"}`} />
               <span>{pendingSyncCount} pending</span>
             </NavLink>
 
             {/* User Profile */}
-            <div className="flex items-center gap-2.5 pl-2 border-l border-slate-800">
-              <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-cyan-300">
+            <div className="flex items-center gap-2.5 pl-2 border-l border-[#2E3D1B]">
+              <div className="w-8 h-8 rounded-full bg-[#2E3D1B] border border-[#3A4A22] flex items-center justify-center text-[#D4E3AE]">
                 <User className="w-4 h-4" />
               </div>
               <div className="hidden md:block text-left">
@@ -207,7 +258,7 @@ export function Layout() {
                 onClick={() => void logout()}
                 title="Sign out"
                 aria-label="Sign out"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-slate-800/70 transition-colors"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-[#2E3D1B]/70 transition-colors"
               >
                 <LogOut className="w-4 h-4" />
               </button>

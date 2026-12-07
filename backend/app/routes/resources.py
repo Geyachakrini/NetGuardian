@@ -1,36 +1,20 @@
-from typing import List
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from typing import List, Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.schemas.resources import PrefetchPlanRequest, PrefetchPlanResponse, ResourceItem
+from app.services.generate_lecture_media import (
+    LESSON_SPECS,
+    MEDIA_DIR,
+    generate_lesson_videos,
+)
 from app.services.resource_manager import build_resource_catalog, compute_prefetch_plan
 
 router = APIRouter(prefix="/resources", tags=["Resource Manager & Adaptive Media"])
 
-MEDIA_PROFILES = {
-    "480p": {
-        "width": 854,
-        "height": 480,
-        "bitrate_kbps": 650,
-        "target_bytes": 96 * 1024,
-        "label": "480p Low-Bandwidth Stream",
-    },
-    "720p": {
-        "width": 1280,
-        "height": 720,
-        "bitrate_kbps": 1500,
-        "target_bytes": 220 * 1024,
-        "label": "720p Adaptive HD Stream",
-    },
-    "1080p": {
-        "width": 1920,
-        "height": 1080,
-        "bitrate_kbps": 3200,
-        "target_bytes": 480 * 1024,
-        "label": "1080p Full HD Stream",
-    },
-}
+VALID_QUALITIES = {"480p", "720p", "1080p"}
 
 
 @router.get("", response_model=List[ResourceItem])
@@ -47,41 +31,41 @@ def plan_prefetch(
 
 
 @router.get("/media/{quality}")
-def fetch_adaptive_media_segment(quality: str) -> Response:
+def fetch_adaptive_media_segment(
+    quality: str,
+    lesson_id: Optional[int] = Query(default=None, ge=1, le=50),
+    course_id: int = Query(default=1, ge=1, le=20),
+) -> FileResponse:
     """
-    Serve distinct-size media segment payloads for 1080p, 720p, and 480p
-    so adaptive quality switching transfers genuinely different byte volumes.
+    Stream lesson-specific narrated H.264 + AAC MP4 lecture videos in 1080p, 720p, or 480p.
     """
-    profile = MEDIA_PROFILES.get(quality)
-    if profile is None:
+    if quality not in VALID_QUALITIES:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Unsupported media quality. Use 1080p, 720p, or 480p.",
         )
 
-    import json
+    effective_lid = lesson_id if (lesson_id is not None and lesson_id in LESSON_SPECS) else None
+    if effective_lid is not None:
+        mp4_path = MEDIA_DIR / f"lesson_{effective_lid}_{quality}.mp4"
+        if not mp4_path.exists():
+            generate_lesson_videos(effective_lid)
+    else:
+        effective_cid = course_id if course_id in (1, 2, 3, 4) else 1
+        course_path = MEDIA_DIR / f"course_{effective_cid}_{quality}.mp4"
+        if course_path.exists():
+            mp4_path = course_path
+        else:
+            mp4_path = MEDIA_DIR / f"lesson_1_{quality}.mp4"
+            if not mp4_path.exists():
+                generate_lesson_videos(1)
 
-    metadata = {
-        "quality": quality,
-        "width": profile["width"],
-        "height": profile["height"],
-        "bitrate_kbps": profile["bitrate_kbps"],
-        "label": profile["label"],
-        "duration_seconds": 30,
-        "chapters": [
-            {"t": 0, "title": "Network Telemetry & RTT"},
-            {"t": 10, "title": "Random Forest Risk Horizon"},
-            {"t": 20, "title": "Proactive Prefetch & Recovery"},
-        ],
-    }
-    base_json = json.dumps(metadata)
-    pad_len = max(0, int(profile["target_bytes"]) - len(base_json) - 32)
-    payload = json.dumps({**metadata, "segment_stream_data": "M" * pad_len})
-    return Response(
-        content=payload,
-        media_type="application/json",
+    return FileResponse(
+        path=mp4_path,
+        media_type="video/mp4",
         headers={
-            "Cache-Control": "public, max-age=3600",
+            "Cache-Control": "no-cache",
             "X-NetGuardian-Quality": quality,
+            "X-NetGuardian-Lesson": str(effective_lid or 1),
         },
     )

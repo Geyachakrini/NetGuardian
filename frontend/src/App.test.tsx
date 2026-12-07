@@ -19,7 +19,14 @@ describe("NetGuardian App", () => {
     );
   });
 
-  it("redirects unauthenticated users to login page", () => {
+  it("renders Pulse Topology launch page at root when unauthenticated", () => {
+    render(<App />);
+    expect(screen.getAllByText("Enter NetGuardian").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("15s Prediction Horizon")).toBeInTheDocument();
+  });
+
+  it("renders login page at /login", () => {
+    window.history.pushState({}, "", "/login");
     render(<App />);
     expect(screen.getByText("Demo Student Login (Alex Rivera)")).toBeInTheDocument();
   });

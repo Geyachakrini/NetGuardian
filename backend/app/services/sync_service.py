@@ -1,3 +1,4 @@
+import json
 from datetime import datetime, timezone
 from typing import List
 from sqlalchemy.orm import Session
@@ -11,6 +12,7 @@ from app.schemas.sync import (
     SyncRecordItem,
     SyncStatusResponse,
 )
+from app.services.quiz_bank import get_quiz_questions_for_lesson
 
 
 def process_sync_batch(
@@ -108,13 +110,28 @@ def process_sync_batch(
             conflict_count += 1
             continue
 
-        if progress is None:
-            selected_answer = op.payload.get("selected_quiz_answer")
-            quiz_score = (
-                100
-                if selected_answer is not None and selected_answer == lesson.quiz_correct_index
-                else (0 if selected_answer is not None else None)
+        quiz_answers = op.payload.get("quiz_answers")
+        selected_answer = op.payload.get("selected_quiz_answer")
+        computed_score = None
+        if isinstance(quiz_answers, list) and len(quiz_answers) > 0:
+            questions = get_quiz_questions_for_lesson(
+                lesson.id,
+                lesson.quiz_question,
+                json.loads(lesson.quiz_options_json),
+                lesson.quiz_correct_index,
             )
+            correct_count = sum(
+                1
+                for idx, q in enumerate(questions)
+                if idx < len(quiz_answers) and quiz_answers[idx] == q["correct_index"]
+            )
+            computed_score = round((correct_count / max(1, len(questions))) * 100)
+            selected_answer = int(quiz_answers[0])
+        elif selected_answer is not None:
+            selected_answer = int(selected_answer)
+            computed_score = 100 if selected_answer == lesson.quiz_correct_index else 0
+
+        if progress is None:
             progress = UserProgress(
                 user_id=user.id,
                 lesson_id=lesson.id,
@@ -122,7 +139,7 @@ def process_sync_batch(
                 progress_percent=int(op.payload.get("progress_percent", 0)),
                 notes=str(op.payload.get("notes", "")),
                 selected_quiz_answer=selected_answer,
-                quiz_score=quiz_score,
+                quiz_score=computed_score,
                 version=1,
                 last_accessed_at=now,
                 updated_at=now,
@@ -135,10 +152,9 @@ def process_sync_batch(
                 progress.progress_percent = int(op.payload["progress_percent"])
             if "notes" in op.payload and op.payload["notes"] is not None:
                 progress.notes = str(op.payload["notes"])
-            if "selected_quiz_answer" in op.payload and op.payload["selected_quiz_answer"] is not None:
-                ans = int(op.payload["selected_quiz_answer"])
-                progress.selected_quiz_answer = ans
-                progress.quiz_score = 100 if ans == lesson.quiz_correct_index else 0
+            if computed_score is not None:
+                progress.selected_quiz_answer = selected_answer
+                progress.quiz_score = computed_score
             progress.version += 1
             progress.last_accessed_at = now
             progress.updated_at = now

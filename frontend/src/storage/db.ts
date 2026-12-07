@@ -43,6 +43,7 @@ export interface SyncQueueItem {
     progress_percent?: number;
     notes?: string;
     selected_quiz_answer?: number;
+    quiz_answers?: number[];
   };
   lastError?: string;
   createdAt: string;

@@ -81,16 +81,16 @@ export function OfflineCenterPage() {
           <button
             type="button"
             onClick={() => void loadLocalSnapshot()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1B2610] hover:bg-[#2E3D1B] border border-[#3A4A22] text-xs font-medium text-slate-200 transition-colors"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-cyan-400" />
+            <RefreshCw className="w-3.5 h-3.5 text-[#9DBB5E]" />
             Refresh
           </button>
           <button
             type="button"
             onClick={() => void handleCacheAll()}
             disabled={cachingNow}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#6B8A3A] hover:bg-[#7CA044] text-slate-950 text-xs font-semibold transition-colors disabled:opacity-50"
           >
             <DownloadCloud className="w-3.5 h-3.5" />
             {cachingNow ? "Caching..." : "Cache All Lessons Now"}
@@ -100,10 +100,10 @@ export function OfflineCenterPage() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400 flex items-center justify-between">
             <span>Cached Courses / Lessons</span>
-            <HardDriveDownload className="w-4 h-4 text-cyan-400" />
+            <HardDriveDownload className="w-4 h-4 text-[#9DBB5E]" />
           </div>
           <div className="text-xl font-semibold text-white mt-1.5">
             {courses.length} / {lessons.length}
@@ -111,7 +111,7 @@ export function OfflineCenterPage() {
           <div className="text-[11px] text-slate-500 mt-1">Stored in IndexedDB</div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400 flex items-center justify-between">
             <span>Local Progress &amp; Notes</span>
             <FileText className="w-4 h-4 text-emerald-400" />
@@ -122,7 +122,7 @@ export function OfflineCenterPage() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400 flex items-center justify-between">
             <span>Browser Storage Used</span>
             <Database className="w-4 h-4 text-blue-400" />
@@ -131,7 +131,7 @@ export function OfflineCenterPage() {
           <div className="text-[11px] text-slate-500 mt-1">StorageManager estimate</div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400">Last Sync Time</div>
           <div className="text-sm font-medium text-white mt-2">
             {lastSync ? new Date(lastSync).toLocaleTimeString() : "Not synced yet"}
@@ -141,14 +141,14 @@ export function OfflineCenterPage() {
       </div>
 
       {/* Cached Lessons Table */}
-      <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+      <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#2E3D1B] flex items-center justify-between">
           <h2 className="text-sm font-semibold text-white">Locally Cached Lessons</h2>
           <span className="text-xs text-slate-400">{lessons.length} available offline</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900/70 text-slate-400 uppercase tracking-wider">
+            <thead className="bg-[#1B2610]/70 text-slate-400 uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3">Lesson</th>
                 <th className="px-4 py-3">Priority</th>
@@ -157,7 +157,7 @@ export function OfflineCenterPage() {
                 <th className="px-4 py-3">Cached At</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70 text-slate-300">
+            <tbody className="divide-y divide-[#2E3D1B]/70 text-slate-300">
               {lessons.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
@@ -166,7 +166,7 @@ export function OfflineCenterPage() {
                 </tr>
               ) : (
                 lessons.map((l) => (
-                  <tr key={l.id} className="hover:bg-slate-900/40">
+                  <tr key={l.id} className="hover:bg-[#1B2610]/40">
                     <td className="px-4 py-2.5 font-medium text-white">
                       {l.order_index}. {l.title}
                     </td>
@@ -190,13 +190,13 @@ export function OfflineCenterPage() {
       </div>
 
       {/* Locally Saved Notes & Quiz Answers */}
-      <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-800">
+      <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#2E3D1B]">
           <h2 className="text-sm font-semibold text-white">Local Notes &amp; Quiz State</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900/70 text-slate-400 uppercase tracking-wider">
+            <thead className="bg-[#1B2610]/70 text-slate-400 uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3">Lesson ID</th>
                 <th className="px-4 py-3">Progress</th>
@@ -205,7 +205,7 @@ export function OfflineCenterPage() {
                 <th className="px-4 py-3">Notes Preview</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70 text-slate-300">
+            <tbody className="divide-y divide-[#2E3D1B]/70 text-slate-300">
               {localProgress.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
@@ -214,7 +214,7 @@ export function OfflineCenterPage() {
                 </tr>
               ) : (
                 localProgress.map((p) => (
-                  <tr key={p.lesson_id} className="hover:bg-slate-900/40">
+                  <tr key={p.lesson_id} className="hover:bg-[#1B2610]/40">
                     <td className="px-4 py-2.5 font-mono">#{p.lesson_id}</td>
                     <td className="px-4 py-2.5">{p.progress_percent}%</td>
                     <td className="px-4 py-2.5">

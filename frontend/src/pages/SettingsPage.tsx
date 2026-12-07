@@ -26,7 +26,7 @@ export function SettingsPage() {
         </p>
       </div>
 
-      <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-6 space-y-5">
+      <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-6 space-y-5">
         <div className="flex items-center justify-between">
           <div>
             <div className="text-sm font-medium text-white">Continuous Browser Monitoring</div>
@@ -40,17 +40,17 @@ export function SettingsPage() {
             className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
               isMonitoring
                 ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-                : "bg-slate-800 text-slate-300"
+                : "bg-[#2E3D1B] text-slate-300"
             }`}
           >
             {isMonitoring ? "Enabled" : "Paused"}
           </button>
         </div>
 
-        <label className="block text-xs space-y-1.5 pt-2 border-t border-slate-800">
+        <label className="block text-xs space-y-1.5 pt-2 border-t border-[#2E3D1B]">
           <div className="flex justify-between text-slate-300">
             <span>Prediction Horizon</span>
-            <span className="font-mono text-cyan-300">{horizonSeconds}s</span>
+            <span className="font-mono text-[#D4E3AE]">{horizonSeconds}s</span>
           </div>
           <input
             type="range"
@@ -59,14 +59,14 @@ export function SettingsPage() {
             step={5}
             value={horizonSeconds}
             onChange={(e) => setHorizonSeconds(Number(e.target.value))}
-            className="w-full accent-cyan-500"
+            className="w-full accent-[#6B8A3A]"
           />
         </label>
 
         <label className="block text-xs space-y-1.5">
           <div className="flex justify-between text-slate-300">
             <span>Recovery Hysteresis Cooldown</span>
-            <span className="font-mono text-cyan-300">{cooldownSeconds}s</span>
+            <span className="font-mono text-[#D4E3AE]">{cooldownSeconds}s</span>
           </div>
           <input
             type="range"
@@ -75,14 +75,14 @@ export function SettingsPage() {
             step={4}
             value={cooldownSeconds}
             onChange={(e) => setCooldownSeconds(Number(e.target.value))}
-            className="w-full accent-cyan-500"
+            className="w-full accent-[#6B8A3A]"
           />
         </label>
 
         <label className="block text-xs space-y-1.5">
           <div className="flex justify-between text-slate-300">
             <span>Prefetch Storage Budget</span>
-            <span className="font-mono text-cyan-300">{budgetKb} KB</span>
+            <span className="font-mono text-[#D4E3AE]">{budgetKb} KB</span>
           </div>
           <input
             type="range"
@@ -91,17 +91,17 @@ export function SettingsPage() {
             step={500}
             value={budgetKb}
             onChange={(e) => setBudgetKb(Number(e.target.value))}
-            className="w-full accent-cyan-500"
+            className="w-full accent-[#6B8A3A]"
           />
         </label>
 
-        <div className="flex items-center justify-between pt-3 border-t border-slate-800">
+        <div className="flex items-center justify-between pt-3 border-t border-[#2E3D1B]">
           <button
             type="button"
             onClick={() => {
               void clearPrefetchCache().then(() => runPrefetchNow("NORMAL"));
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-rose-300"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1B2610] hover:bg-[#2E3D1B] border border-[#3A4A22] text-xs text-rose-300"
           >
             <Trash2 className="w-3.5 h-3.5" />
             Clear Prefetch Cache
@@ -112,7 +112,7 @@ export function SettingsPage() {
             <button
               type="button"
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#6B8A3A] hover:bg-[#7CA044] text-slate-950 text-xs font-semibold"
             >
               <Settings className="w-3.5 h-3.5" />
               Save Preferences

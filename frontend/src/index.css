@@ -3,30 +3,38 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --ng-bg: #0a0e06;
+    --ng-card: #121a0b;
+    --ng-raised: #1b2610;
+    --ng-border: #2e3d1b;
+    --ng-deep-olive: #3a4a22;
+    --ng-primary: #6b8a3a;
+    --ng-sheen: #9dbb5e;
+    --ng-sage: #d4e3ae;
   }
 
   body {
     font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background-color: #070b14;
-    color: #e2e8f0;
+    background-color: #0a0e06;
+    color: #e6eed6;
   }
 }
 
-/* Subtle custom scrollbar for dark intelligence UI */
+/* Subtle custom scrollbar for olive dark intelligence UI */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b1120;
+  background: #0a0e06;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #2e3d1b;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #3a4a22;
 }

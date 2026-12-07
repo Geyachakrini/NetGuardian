@@ -7,11 +7,11 @@ import {
   Cloud,
   FileText,
   HardDrive,
-  HelpCircle,
   PlayCircle,
   Save,
 } from "lucide-react";
 import { AdaptiveMediaPlayer } from "../components/AdaptiveMediaPlayer";
+import { LessonQuizPanel } from "../components/LessonQuizPanel";
 import { useNetwork } from "../context/NetworkContext";
 import { apiClient } from "../services/api";
 import {
@@ -28,7 +28,6 @@ export function LearningDashboardPage() {
   const [selectedCourseId, setSelectedCourseId] = useState<number | null>(null);
   const [selectedLessonId, setSelectedLessonId] = useState<number | null>(null);
   const [notesDraft, setNotesDraft] = useState("");
-  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [cachedLessonIds, setCachedLessonIds] = useState<Set<number>>(new Set());
@@ -136,10 +135,9 @@ export function LearningDashboardPage() {
   useEffect(() => {
     if (activeLesson) {
       setNotesDraft(activeProgress?.notes ?? "");
-      setSelectedAnswer(activeProgress?.selected_quiz_answer ?? null);
       setSaveFeedback(null);
     }
-  }, [activeLesson?.id, activeProgress?.notes, activeProgress?.selected_quiz_answer]);
+  }, [activeLesson?.id, activeProgress?.notes]);
 
   const forceOfflineQueue =
     !isOnline || adaptationPolicy?.offline_first_execution === true;
@@ -172,15 +170,16 @@ export function LearningDashboardPage() {
     }
   };
 
-  const handleSubmitQuiz = async () => {
-    if (!activeLesson || selectedAnswer === null) return;
+  const handleSubmitQuiz = async (quizAnswers: number[]) => {
+    if (!activeLesson) return;
     setIsSaving(true);
     try {
       const result = await saveProgressOfflineFirst(
         {
           lesson_id: activeLesson.id,
           course_id: activeLesson.course_id,
-          selected_quiz_answer: selectedAnswer,
+          quiz_answers: quizAnswers,
+          selected_quiz_answer: quizAnswers[0],
           completed: true,
           progress_percent: 100,
           notes: notesDraft,
@@ -219,7 +218,7 @@ export function LearningDashboardPage() {
             Offline-capable courses, adaptive video, persistent notes, and queued quiz recovery.
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 self-start">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1B2610] border border-[#2E3D1B] text-xs text-slate-300 self-start">
           {isOnline ? (
             <>
               <Cloud className="w-3.5 h-3.5 text-emerald-400" />
@@ -236,9 +235,9 @@ export function LearningDashboardPage() {
 
       {/* Continue Learning Banner */}
       {recentProgressEntry && (
-        <div className="rounded-xl bg-gradient-to-r from-cyan-500/10 via-slate-900 to-[#0b1120] border border-cyan-500/25 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="rounded-xl bg-gradient-to-r from-cyan-500/10 via-slate-900 to-[#121A0B] border border-[#6B8A3A]/25 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="text-xs">
-            <span className="uppercase tracking-wider text-cyan-400 font-semibold">
+            <span className="uppercase tracking-wider text-[#9DBB5E] font-semibold">
               Continue Learning
             </span>
             <div className="text-sm text-white font-medium mt-0.5">
@@ -251,7 +250,7 @@ export function LearningDashboardPage() {
               setSelectedCourseId(recentProgressEntry.course_id);
               setSelectedLessonId(recentProgressEntry.lesson_id);
             }}
-            className="px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold transition-colors self-start sm:self-auto"
+            className="px-3.5 py-1.5 rounded-lg bg-[#6B8A3A] hover:bg-[#7CA044] text-slate-950 text-xs font-semibold transition-colors self-start sm:self-auto"
           >
             Jump to Lesson
           </button>
@@ -261,7 +260,7 @@ export function LearningDashboardPage() {
       {/* Enrolled Courses */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {coursesQuery.isLoading && (
-          <div className="col-span-full text-sm text-slate-400 p-6 rounded-xl bg-[#0b1120] border border-slate-800">
+          <div className="col-span-full text-sm text-slate-400 p-6 rounded-xl bg-[#121A0B] border border-[#2E3D1B]">
             Loading courses...
           </div>
         )}
@@ -279,18 +278,18 @@ export function LearningDashboardPage() {
               onClick={() => setSelectedCourseId(course.id)}
               className={`text-left p-5 rounded-xl border transition-all ${
                 isSelected
-                  ? "bg-slate-900/90 border-cyan-500/40 shadow-sm shadow-cyan-500/10"
-                  : "bg-[#0b1120] border-slate-800/80 hover:border-slate-700"
+                  ? "bg-[#1B2610]/90 border-[#6B8A3A]/40 shadow-sm shadow-[#6B8A3A]/10"
+                  : "bg-[#121A0B] border-[#2E3D1B]/80 hover:border-[#3A4A22]"
               }`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="text-[11px] uppercase tracking-wider font-medium text-cyan-400">
+                  <span className="text-[11px] uppercase tracking-wider font-medium text-[#9DBB5E]">
                     {course.category} • {course.difficulty}
                   </span>
                   <h2 className="text-base font-semibold text-white mt-1">{course.title}</h2>
                 </div>
-                <span className="text-xs font-medium px-2 py-1 rounded-md bg-slate-800 text-slate-300 shrink-0">
+                <span className="text-xs font-medium px-2 py-1 rounded-md bg-[#2E3D1B] text-slate-300 shrink-0">
                   {course.completed_lessons}/{course.lesson_count} done
                 </span>
               </div>
@@ -300,9 +299,9 @@ export function LearningDashboardPage() {
                   <span>Instructor: {course.instructor}</span>
                   <span className="text-slate-200 font-medium">{course.progress_percent}%</span>
                 </div>
-                <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div className="h-1.5 w-full rounded-full bg-[#2E3D1B] overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full transition-all"
+                    className="h-full bg-gradient-to-r from-[#9DBB5E] to-[#6B8A3A] rounded-full transition-all"
                     style={{ width: `${course.progress_percent}%` }}
                   />
                 </div>
@@ -316,8 +315,8 @@ export function LearningDashboardPage() {
       {lessons.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Lessons Sidebar */}
-          <div className="lg:col-span-4 rounded-xl bg-[#0b1120] border border-slate-800/80 p-4 space-y-2 self-start">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 px-2 pb-2 border-b border-slate-800">
+          <div className="lg:col-span-4 rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4 space-y-2 self-start">
+            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 px-2 pb-2 border-b border-[#2E3D1B]">
               Course Lessons
             </div>
             {lessons.map((lesson) => {
@@ -331,14 +330,14 @@ export function LearningDashboardPage() {
                   onClick={() => setSelectedLessonId(lesson.id)}
                   className={`w-full text-left p-3 rounded-lg border transition-colors flex items-start gap-3 ${
                     isActive
-                      ? "bg-cyan-500/10 border-cyan-500/30 text-white"
-                      : "bg-slate-900/40 border-transparent hover:bg-slate-800/50 text-slate-300"
+                      ? "bg-[#6B8A3A]/10 border-[#6B8A3A]/30 text-white"
+                      : "bg-[#1B2610]/40 border-transparent hover:bg-[#2E3D1B]/50 text-slate-300"
                   }`}
                 >
                   {prog?.completed ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
                   ) : (
-                    <PlayCircle className="w-4 h-4 text-cyan-400 mt-0.5 shrink-0" />
+                    <PlayCircle className="w-4 h-4 text-[#9DBB5E] mt-0.5 shrink-0" />
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-medium truncate">
@@ -364,10 +363,10 @@ export function LearningDashboardPage() {
           <div className="lg:col-span-8 space-y-5">
             {activeLesson ? (
               <>
-                <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
+                <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#2E3D1B]">
                     <div>
-                      <div className="text-xs text-cyan-400 font-medium flex items-center gap-1.5">
+                      <div className="text-xs text-[#9DBB5E] font-medium flex items-center gap-1.5">
                         <BookOpen className="w-3.5 h-3.5" />
                         Lesson {activeLesson.order_index}
                       </div>
@@ -380,30 +379,34 @@ export function LearningDashboardPage() {
                         className={`text-xs px-2.5 py-1 rounded-full border ${
                           activeLessonCached
                             ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-300"
-                            : "bg-slate-900 border-slate-700 text-slate-400"
+                            : "bg-[#1B2610] border-[#3A4A22] text-slate-400"
                         }`}
                       >
                         {activeLessonCached ? "Cached Offline" : "Not Cached"}
                       </span>
-                      <span className="text-xs px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
+                      <span className="text-xs px-2.5 py-1 rounded-full bg-[#1B2610] border border-[#3A4A22] text-slate-300">
                         {activeProgress?.completed ? "Completed" : "In Progress"}
                       </span>
                     </div>
                   </div>
 
                   <p className="text-sm text-slate-300 mt-4">{activeLesson.summary}</p>
-                  <div className="mt-4 p-4 rounded-lg bg-slate-950/70 border border-slate-800/80 text-sm text-slate-300 whitespace-pre-line leading-relaxed">
+                  <div className="mt-4 p-4 rounded-lg bg-[#0A0E06]/70 border border-[#2E3D1B]/80 text-sm text-slate-300 whitespace-pre-line leading-relaxed">
                     {activeLesson.content_markdown}
                   </div>
                 </div>
 
-                <AdaptiveMediaPlayer lessonTitle={activeLesson.title} />
+                <AdaptiveMediaPlayer
+                  lessonTitle={activeLesson.title}
+                  lessonId={activeLesson.id}
+                  courseId={activeLesson.course_id}
+                />
 
                 {/* Notes Editor */}
-                <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-6 space-y-3">
+                <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-6 space-y-3">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-cyan-400" />
+                      <FileText className="w-4 h-4 text-[#9DBB5E]" />
                       Lesson Notes
                     </h3>
                     <div className="flex items-center gap-2 text-xs">
@@ -425,7 +428,7 @@ export function LearningDashboardPage() {
                         </span>
                       )}
                       {saveFeedback && (
-                        <span className="text-cyan-300">• {saveFeedback}</span>
+                        <span className="text-[#D4E3AE]">• {saveFeedback}</span>
                       )}
                     </div>
                   </div>
@@ -434,77 +437,31 @@ export function LearningDashboardPage() {
                     onChange={(e) => setNotesDraft(e.target.value)}
                     rows={4}
                     placeholder="Write your study notes here (saved offline automatically if disconnected)..."
-                    className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/60"
+                    className="w-full rounded-lg bg-[#0A0E06] border border-[#2E3D1B] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-[#6B8A3A]/60"
                   />
                   <div className="flex justify-end">
                     <button
                       type="button"
                       onClick={() => void handleSaveNotes()}
                       disabled={isSaving}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-medium transition-colors disabled:opacity-50"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2E3D1B] hover:bg-[#3A4A22] text-slate-100 text-xs font-medium transition-colors disabled:opacity-50"
                     >
-                      <Save className="w-3.5 h-3.5 text-cyan-400" />
+                      <Save className="w-3.5 h-3.5 text-[#9DBB5E]" />
                       {isSaving ? "Saving..." : "Save Notes"}
                     </button>
                   </div>
                 </div>
 
-                {/* Quick Knowledge Check */}
-                <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                      <HelpCircle className="w-4 h-4 text-cyan-400" />
-                      Lesson Checkpoint Quiz
-                    </h3>
-                    {activeProgress?.quiz_score !== null &&
-                      activeProgress?.quiz_score !== undefined && (
-                        <span
-                          className={`text-xs font-medium px-2.5 py-1 rounded-full ${
-                            activeProgress.quiz_score === 100
-                              ? "bg-emerald-500/15 text-emerald-300"
-                              : "bg-amber-500/15 text-amber-300"
-                          }`}
-                        >
-                          Score: {activeProgress.quiz_score}%
-                        </span>
-                      )}
-                  </div>
-                  <p className="text-sm text-slate-200">{activeLesson.quiz_question}</p>
-                  <div className="space-y-2">
-                    {activeLesson.quiz_options.map((option, idx) => (
-                      <label
-                        key={option}
-                        className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer text-sm transition-colors ${
-                          selectedAnswer === idx
-                            ? "bg-cyan-500/10 border-cyan-500/40 text-white"
-                            : "bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700"
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name={`quiz-${activeLesson.id}`}
-                          checked={selectedAnswer === idx}
-                          onChange={() => setSelectedAnswer(idx)}
-                          className="accent-cyan-500"
-                        />
-                        <span>{option}</span>
-                      </label>
-                    ))}
-                  </div>
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => void handleSubmitQuiz()}
-                      disabled={selectedAnswer === null || isSaving}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold transition-colors disabled:opacity-50"
-                    >
-                      Submit &amp; Complete Lesson
-                    </button>
-                  </div>
-                </div>
+                {/* Multi-Question Checkpoint Assessment */}
+                <LessonQuizPanel
+                  lesson={activeLesson}
+                  savedScore={activeProgress?.quiz_score}
+                  isSaving={isSaving}
+                  onSubmitQuiz={handleSubmitQuiz}
+                />
               </>
             ) : (
-              <div className="rounded-xl bg-[#0b1120] border border-slate-800 p-6 text-sm text-slate-400">
+              <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B] p-6 text-sm text-slate-400">
                 Select a lesson to begin.
               </div>
             )}

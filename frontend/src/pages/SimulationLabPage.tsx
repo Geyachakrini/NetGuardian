@@ -72,7 +72,7 @@ export function SimulationLabPage() {
             type="button"
             onClick={startSimulation}
             disabled={simulationActive && !simulationPaused}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#6B8A3A] hover:bg-[#7CA044] text-slate-950 text-xs font-semibold transition-colors disabled:opacity-50"
           >
             <Play className="w-3.5 h-3.5" />
             Start Simulation
@@ -81,7 +81,7 @@ export function SimulationLabPage() {
             type="button"
             onClick={pauseSimulation}
             disabled={!simulationActive}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition-colors disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1B2610] hover:bg-[#2E3D1B] border border-[#3A4A22] text-xs font-medium text-slate-200 transition-colors disabled:opacity-40"
           >
             <Pause className="w-3.5 h-3.5 text-amber-400" />
             {simulationPaused ? "Resume" : "Pause"}
@@ -90,7 +90,7 @@ export function SimulationLabPage() {
             type="button"
             onClick={stopSimulation}
             disabled={!simulationActive}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition-colors disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1B2610] hover:bg-[#2E3D1B] border border-[#3A4A22] text-xs font-medium text-slate-200 transition-colors disabled:opacity-40"
           >
             <Square className="w-3.5 h-3.5 text-rose-400" />
             Stop
@@ -107,9 +107,9 @@ export function SimulationLabPage() {
       </div>
 
       {/* Presets */}
-      <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-5">
+      <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-5">
         <h2 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
-          <FlaskConical className="w-4 h-4 text-cyan-400" />
+          <FlaskConical className="w-4 h-4 text-[#9DBB5E]" />
           Scenario Presets
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -123,8 +123,8 @@ export function SimulationLabPage() {
                 onClick={() => applySimulationPreset(presetKey)}
                 className={`text-left p-3.5 rounded-lg border transition-colors ${
                   active
-                    ? "bg-cyan-500/10 border-cyan-500/40 text-white"
-                    : "bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700"
+                    ? "bg-[#6B8A3A]/10 border-[#6B8A3A]/40 text-white"
+                    : "bg-[#0A0E06]/60 border-[#2E3D1B] text-slate-300 hover:border-[#3A4A22]"
                 }`}
               >
                 <div className="text-xs font-semibold">{item.label}</div>
@@ -137,16 +137,16 @@ export function SimulationLabPage() {
 
       {/* Parameter Sliders + Live Pipeline Reaction */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 rounded-xl bg-[#0b1120] border border-slate-800/80 p-5 space-y-4">
+        <div className="lg:col-span-5 rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-5 space-y-4">
           <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-cyan-400" />
+            <Sliders className="w-4 h-4 text-[#9DBB5E]" />
             Simulation Parameters
           </h2>
 
           <label className="block text-xs space-y-1.5">
             <div className="flex justify-between text-slate-300">
               <span>Latency (RTT)</span>
-              <span className="font-mono text-cyan-300">{simulationConfig.latencyMs} ms</span>
+              <span className="font-mono text-[#D4E3AE]">{simulationConfig.latencyMs} ms</span>
             </div>
             <input
               type="range"
@@ -157,14 +157,14 @@ export function SimulationLabPage() {
               onChange={(e) =>
                 setSimulationConfig({ ...simulationConfig, latencyMs: Number(e.target.value) })
               }
-              className="w-full accent-cyan-500"
+              className="w-full accent-[#6B8A3A]"
             />
           </label>
 
           <label className="block text-xs space-y-1.5">
             <div className="flex justify-between text-slate-300">
               <span>Download Bandwidth</span>
-              <span className="font-mono text-cyan-300">{simulationConfig.downloadMbps} Mbps</span>
+              <span className="font-mono text-[#D4E3AE]">{simulationConfig.downloadMbps} Mbps</span>
             </div>
             <input
               type="range"
@@ -175,14 +175,14 @@ export function SimulationLabPage() {
               onChange={(e) =>
                 setSimulationConfig({ ...simulationConfig, downloadMbps: Number(e.target.value) })
               }
-              className="w-full accent-cyan-500"
+              className="w-full accent-[#6B8A3A]"
             />
           </label>
 
           <label className="block text-xs space-y-1.5">
             <div className="flex justify-between text-slate-300">
               <span>Upload Bandwidth</span>
-              <span className="font-mono text-cyan-300">{simulationConfig.uploadMbps} Mbps</span>
+              <span className="font-mono text-[#D4E3AE]">{simulationConfig.uploadMbps} Mbps</span>
             </div>
             <input
               type="range"
@@ -193,7 +193,7 @@ export function SimulationLabPage() {
               onChange={(e) =>
                 setSimulationConfig({ ...simulationConfig, uploadMbps: Number(e.target.value) })
               }
-              className="w-full accent-cyan-500"
+              className="w-full accent-[#6B8A3A]"
             />
           </label>
 
@@ -234,7 +234,7 @@ export function SimulationLabPage() {
                   interruptionSeconds: Number(e.target.value),
                 })
               }
-              className="w-full accent-cyan-500"
+              className="w-full accent-[#6B8A3A]"
             />
           </label>
         </div>
@@ -242,7 +242,7 @@ export function SimulationLabPage() {
         {/* Live Prediction & Adaptation Response */}
         <div className="lg:col-span-7 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+            <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
               <div className="text-xs text-slate-400">Telemetry Source</div>
               <div className="text-base font-semibold text-white mt-1">
                 {latestSample?.is_simulated ? "Simulated Lab" : "Live Browser"}
@@ -252,7 +252,7 @@ export function SimulationLabPage() {
               </div>
             </div>
 
-            <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+            <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
               <div className="text-xs text-slate-400">Predicted Risk</div>
               <div className="text-base font-semibold text-amber-300 mt-1">
                 {latestPrediction
@@ -266,9 +266,9 @@ export function SimulationLabPage() {
               </div>
             </div>
 
-            <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+            <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
               <div className="text-xs text-slate-400">Adaptive Policy</div>
-              <div className="text-base font-semibold text-cyan-300 mt-1">
+              <div className="text-base font-semibold text-[#D4E3AE] mt-1">
                 {adaptationPolicy?.active_mode ?? "NORMAL"}
               </div>
               <div className="text-[11px] text-slate-500 mt-1">
@@ -278,20 +278,20 @@ export function SimulationLabPage() {
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-5">
+          <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-5">
             <h2 className="text-sm font-semibold text-white mb-3">
               Live Telemetry Stream (Latency ms)
             </h2>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1B2610" />
                   <XAxis dataKey="time" stroke="#64748b" fontSize={11} />
                   <YAxis stroke="#64748b" fontSize={11} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#0f172a",
-                      borderColor: "#334155",
+                      backgroundColor: "#121A0B",
+                      borderColor: "#2E3D1B",
                       borderRadius: "8px",
                       fontSize: "12px",
                     }}

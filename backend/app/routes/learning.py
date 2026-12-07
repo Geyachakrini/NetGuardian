@@ -13,13 +13,22 @@ from app.schemas.learning import (
     LessonBase,
     ProgressItem,
     ProgressUpdateRequest,
+    QuizQuestionItem,
     UserProfile,
 )
+from app.services.quiz_bank import get_quiz_questions_for_lesson
 
 router = APIRouter(tags=["Learning"])
 
 
 def _serialize_lesson(lesson: Lesson) -> LessonBase:
+    primary_options = json.loads(lesson.quiz_options_json)
+    questions = get_quiz_questions_for_lesson(
+        lesson.id,
+        lesson.quiz_question,
+        primary_options,
+        lesson.quiz_correct_index,
+    )
     return LessonBase(
         id=lesson.id,
         course_id=lesson.course_id,
@@ -31,8 +40,9 @@ def _serialize_lesson(lesson: Lesson) -> LessonBase:
         estimated_size_kb=lesson.estimated_size_kb,
         priority=lesson.priority,
         quiz_question=lesson.quiz_question,
-        quiz_options=json.loads(lesson.quiz_options_json),
+        quiz_options=primary_options,
         quiz_correct_index=lesson.quiz_correct_index,
+        quiz_questions=[QuizQuestionItem(**q) for q in questions],
     )
 
 
@@ -198,18 +208,34 @@ def upsert_progress(
     )
     now = datetime.now(timezone.utc)
 
+    computed_quiz_score: int | None = None
+    computed_primary_answer = payload.selected_quiz_answer
+    if payload.quiz_answers is not None and len(payload.quiz_answers) > 0:
+        questions = get_quiz_questions_for_lesson(
+            lesson.id,
+            lesson.quiz_question,
+            json.loads(lesson.quiz_options_json),
+            lesson.quiz_correct_index,
+        )
+        correct_count = sum(
+            1
+            for idx, q in enumerate(questions)
+            if idx < len(payload.quiz_answers) and payload.quiz_answers[idx] == q["correct_index"]
+        )
+        computed_quiz_score = round((correct_count / max(1, len(questions))) * 100)
+        computed_primary_answer = payload.quiz_answers[0]
+    elif payload.selected_quiz_answer is not None:
+        computed_quiz_score = 100 if payload.selected_quiz_answer == lesson.quiz_correct_index else 0
+
     if record is None:
-        quiz_score = None
-        if payload.selected_quiz_answer is not None:
-            quiz_score = 100 if payload.selected_quiz_answer == lesson.quiz_correct_index else 0
         record = UserProgress(
             user_id=current_user.id,
             lesson_id=lesson.id,
             completed=payload.completed if payload.completed is not None else False,
             progress_percent=payload.progress_percent if payload.progress_percent is not None else 0,
             notes=payload.notes if payload.notes is not None else "",
-            selected_quiz_answer=payload.selected_quiz_answer,
-            quiz_score=quiz_score,
+            selected_quiz_answer=computed_primary_answer,
+            quiz_score=computed_quiz_score,
             version=1,
             last_accessed_at=now,
             updated_at=now,
@@ -227,9 +253,9 @@ def upsert_progress(
             record.progress_percent = payload.progress_percent
         if payload.notes is not None:
             record.notes = payload.notes
-        if payload.selected_quiz_answer is not None:
-            record.selected_quiz_answer = payload.selected_quiz_answer
-            record.quiz_score = 100 if payload.selected_quiz_answer == lesson.quiz_correct_index else 0
+        if computed_quiz_score is not None:
+            record.selected_quiz_answer = computed_primary_answer
+            record.quiz_score = computed_quiz_score
         record.version += 1
         record.last_accessed_at = now
         record.updated_at = now

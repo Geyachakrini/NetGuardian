@@ -12,8 +12,8 @@ export function PhaseModulePlaceholder({
   description,
 }: PhaseModulePlaceholderProps) {
   return (
-    <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-8 max-w-2xl">
-      <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-xs font-medium">
+    <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-8 max-w-2xl">
+      <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#6B8A3A]/10 border border-[#6B8A3A]/25 text-[#D4E3AE] text-xs font-medium">
         <Layers className="w-3.5 h-3.5" />
         Scheduled for {phase}
       </div>

@@ -11,6 +11,13 @@ class HealthResponse(BaseModel):
     timestamp: datetime
 
 
+class QuizQuestionItem(BaseModel):
+    question: str
+    options: List[str]
+    correct_index: int
+    explanation: str
+
+
 class LessonBase(BaseModel):
     id: int
     course_id: int
@@ -24,6 +31,7 @@ class LessonBase(BaseModel):
     quiz_question: str
     quiz_options: List[str]
     quiz_correct_index: int
+    quiz_questions: List[QuizQuestionItem] = Field(default_factory=list)
 
 
 class CourseSummary(BaseModel):
@@ -75,4 +83,5 @@ class ProgressUpdateRequest(BaseModel):
     progress_percent: Optional[int] = Field(default=None, ge=0, le=100)
     notes: Optional[str] = None
     selected_quiz_answer: Optional[int] = Field(default=None, ge=0, le=10)
+    quiz_answers: Optional[List[int]] = None
     client_version: Optional[int] = Field(default=None, ge=1)

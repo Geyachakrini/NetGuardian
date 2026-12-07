@@ -53,7 +53,7 @@ def test_health_and_seeded_courses():
             courses_res = await client.get("/api/courses")
             assert courses_res.status_code == 200
             courses = courses_res.json()
-            assert len(courses) == 2
+            assert len(courses) == 4
             assert courses[0]["lesson_count"] == 3
 
             lessons_res = await client.get(f"/api/lessons?course_id={courses[0]['id']}")
@@ -84,6 +84,7 @@ def test_progress_upsert_and_version_conflict():
 
             lessons = (await client.get("/api/lessons")).json()
             target_lesson = lessons[1]
+            assert len(target_lesson["quiz_questions"]) == 4
 
             res1 = await client.post(
                 "/api/progress",
@@ -93,13 +94,18 @@ def test_progress_upsert_and_version_conflict():
                     "completed": True,
                     "progress_percent": 100,
                     "notes": "Saved during Phase 1 test",
-                    "selected_quiz_answer": target_lesson["quiz_correct_index"],
+                    "quiz_answers": [
+                        target_lesson["quiz_questions"][0]["correct_index"],
+                        target_lesson["quiz_questions"][1]["correct_index"],
+                        99,
+                        99,
+                    ],
                 },
             )
             assert res1.status_code == 200
             data1 = res1.json()
             assert data1["version"] == 1
-            assert data1["quiz_score"] == 100
+            assert data1["quiz_score"] == 50
 
             res2 = await client.post(
                 "/api/progress",

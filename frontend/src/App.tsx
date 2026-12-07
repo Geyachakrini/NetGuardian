@@ -5,6 +5,7 @@ import { Layout } from "./components/Layout";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { NetworkProvider } from "./context/NetworkContext";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
+import { LaunchPage } from "./pages/LaunchPage";
 import { LearningDashboardPage } from "./pages/LearningDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NetworkMonitorPage } from "./pages/NetworkMonitorPage";
@@ -33,6 +34,11 @@ function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+function HomeEntry() {
+  const { isAuthenticated } = useAuth();
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <LaunchPage />;
+}
+
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -40,6 +46,8 @@ export function App() {
         <NetworkProvider>
           <BrowserRouter>
             <Routes>
+              <Route path="/" element={<HomeEntry />} />
+              <Route path="/welcome" element={<LaunchPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route
                 element={
@@ -48,7 +56,7 @@ export function App() {
                   </RequireAuth>
                 }
               >
-                <Route path="/" element={<OverviewPage />} />
+                <Route path="/dashboard" element={<OverviewPage />} />
                 <Route path="/learning" element={<LearningDashboardPage />} />
                 <Route path="/monitor" element={<NetworkMonitorPage />} />
                 <Route path="/predictions" element={<PredictionEnginePage />} />

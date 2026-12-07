@@ -69,7 +69,7 @@ export function SyncManagerPage() {
           <button
             type="button"
             onClick={() => void handleClearCompleted()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-300 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1B2610] hover:bg-[#2E3D1B] border border-[#3A4A22] text-xs font-medium text-slate-300 transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5 text-slate-400" />
             Clear Completed
@@ -78,7 +78,7 @@ export function SyncManagerPage() {
             type="button"
             onClick={() => void handleSyncNow()}
             disabled={!isOnline || syncing}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-semibold transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#6B8A3A] hover:bg-[#7CA044] text-slate-950 text-xs font-semibold transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
             {syncing ? "Synchronizing..." : "Sync Now"}
@@ -88,7 +88,7 @@ export function SyncManagerPage() {
 
       {/* Sync Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400 flex items-center justify-between">
             <span>Pending Operations</span>
             <Clock className="w-4 h-4 text-amber-400" />
@@ -97,7 +97,7 @@ export function SyncManagerPage() {
           <div className="text-[11px] text-slate-500 mt-1">Survives browser refresh</div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400 flex items-center justify-between">
             <span>Completed</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
@@ -106,7 +106,7 @@ export function SyncManagerPage() {
           <div className="text-[11px] text-slate-500 mt-1">Idempotency verified</div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400 flex items-center justify-between">
             <span>Failed / Conflicts</span>
             <AlertCircle className="w-4 h-4 text-rose-400" />
@@ -115,10 +115,10 @@ export function SyncManagerPage() {
           <div className="text-[11px] text-slate-500 mt-1">Safe retry &amp; version check</div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400">Sync Progress</div>
-          <div className="text-2xl font-semibold text-cyan-300 mt-1.5">{progressPct}%</div>
-          <div className="h-1.5 w-full rounded-full bg-slate-800 mt-2 overflow-hidden">
+          <div className="text-2xl font-semibold text-[#D4E3AE] mt-1.5">{progressPct}%</div>
+          <div className="h-1.5 w-full rounded-full bg-[#2E3D1B] mt-2 overflow-hidden">
             <div
               className="h-full bg-cyan-400 transition-all"
               style={{ width: `${progressPct}%` }}
@@ -131,14 +131,14 @@ export function SyncManagerPage() {
       </div>
 
       {/* Queue Operations Table */}
-      <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+      <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#2E3D1B] flex items-center justify-between">
           <h2 className="text-sm font-semibold text-white">Persistent Sync Queue</h2>
           <span className="text-xs text-slate-400">{totalCount} total operations</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900/70 text-slate-400 uppercase tracking-wider">
+            <thead className="bg-[#1B2610]/70 text-slate-400 uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3">Operation</th>
                 <th className="px-4 py-3">Lesson</th>
@@ -149,7 +149,7 @@ export function SyncManagerPage() {
                 <th className="px-4 py-3">Detail</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70 text-slate-300">
+            <tbody className="divide-y divide-[#2E3D1B]/70 text-slate-300">
               {queueItems.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-6 text-center text-slate-500">
@@ -158,7 +158,7 @@ export function SyncManagerPage() {
                 </tr>
               ) : (
                 queueItems.map((item) => (
-                  <tr key={item.operationId} className="hover:bg-slate-900/40">
+                  <tr key={item.operationId} className="hover:bg-[#1B2610]/40">
                     <td className="px-4 py-2.5 font-medium text-white">{item.operationType}</td>
                     <td className="px-4 py-2.5">#{item.payload.lesson_id}</td>
                     <td className="px-4 py-2.5 uppercase">{item.priority}</td>

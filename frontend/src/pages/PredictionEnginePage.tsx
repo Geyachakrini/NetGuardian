@@ -67,23 +67,23 @@ export function PredictionEnginePage() {
             Short-term Random Forest connectivity degradation predictor with time-windowed trend features.
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-xs text-slate-300 self-start">
-          <BrainCircuit className="w-3.5 h-3.5 text-cyan-400" />
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1B2610] border border-[#2E3D1B] text-xs text-slate-300 self-start">
+          <BrainCircuit className="w-3.5 h-3.5 text-[#9DBB5E]" />
           <span>Model: {latestPrediction?.model_version ?? metrics?.model_version ?? "rf-v1.0.0"}</span>
         </div>
       </div>
 
       {/* Live Prediction Summary */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400">Current Network State</div>
           <div className="text-xl font-semibold text-white mt-1.5">{networkState}</div>
           <div className="text-[11px] text-slate-500 mt-1">Observed from live probes</div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400">Predicted State</div>
-          <div className="text-xl font-semibold text-cyan-300 mt-1.5">
+          <div className="text-xl font-semibold text-[#D4E3AE] mt-1.5">
             {latestPrediction?.predicted_state ?? "NORMAL"}
           </div>
           <div className="text-[11px] text-slate-500 mt-1">
@@ -91,7 +91,7 @@ export function PredictionEnginePage() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400 flex items-center justify-between">
             <span>Degradation Probability</span>
             <AlertTriangle className="w-4 h-4 text-amber-400" />
@@ -105,7 +105,7 @@ export function PredictionEnginePage() {
           <div className="text-[11px] text-slate-500 mt-1">Probabilistic estimate (not a guarantee)</div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400 flex items-center justify-between">
             <span>Prediction Horizon</span>
             <Clock className="w-4 h-4 text-blue-400" />
@@ -118,8 +118,8 @@ export function PredictionEnginePage() {
       </div>
 
       {/* Explanation Banner */}
-      <div className="rounded-xl bg-slate-900/70 border border-slate-800 p-4 flex items-start gap-3">
-        <Info className="w-4 h-4 text-cyan-400 mt-0.5 shrink-0" />
+      <div className="rounded-xl bg-[#1B2610]/70 border border-[#2E3D1B] p-4 flex items-start gap-3">
+        <Info className="w-4 h-4 text-[#9DBB5E] mt-0.5 shrink-0" />
         <div className="text-xs text-slate-300 leading-relaxed">
           <span className="font-semibold text-white">Prediction Rationale: </span>
           {latestPrediction?.explanation ?? "Waiting for sufficient telemetry probes to evaluate trend features."}
@@ -128,33 +128,33 @@ export function PredictionEnginePage() {
 
       {/* Feature Importance + Model Comparison */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 rounded-xl bg-[#0b1120] border border-slate-800/80 p-5">
+        <div className="lg:col-span-6 rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-5">
           <h2 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-cyan-400" />
+            <TrendingUp className="w-4 h-4 text-[#9DBB5E]" />
             Top Predictive Features (%)
           </h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={featureData} layout="vertical" margin={{ left: 24 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#1B2610" />
                 <XAxis type="number" stroke="#64748b" fontSize={11} />
                 <YAxis type="category" dataKey="name" stroke="#94a3b8" fontSize={11} width={130} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0f172a",
-                    borderColor: "#334155",
+                    backgroundColor: "#121A0B",
+                    borderColor: "#2E3D1B",
                     borderRadius: "8px",
                     fontSize: "12px",
                   }}
                 />
-                <Bar dataKey="importance" name="Importance (%)" fill="#06b6d4" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="importance" name="Importance (%)" fill="#6B8A3A" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Model Evaluation Metrics */}
-        <div className="lg:col-span-6 rounded-xl bg-[#0b1120] border border-slate-800/80 p-5 space-y-4">
+        <div className="lg:col-span-6 rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-white flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -171,14 +171,14 @@ export function PredictionEnginePage() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="text-slate-400 border-b border-slate-800">
+                  <thead className="text-slate-400 border-b border-[#2E3D1B]">
                     <tr>
                       <th className="py-2">Metric</th>
                       <th className="py-2">Random Forest</th>
                       <th className="py-2">Threshold Baseline</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/70 text-slate-200">
+                  <tbody className="divide-y divide-[#2E3D1B]/70 text-slate-200">
                     <tr>
                       <td className="py-2 text-slate-400">Precision</td>
                       <td className="py-2 font-medium">{(metrics.random_forest.precision * 100).toFixed(1)}%</td>
@@ -191,7 +191,7 @@ export function PredictionEnginePage() {
                     </tr>
                     <tr>
                       <td className="py-2 text-slate-400">F1-Score</td>
-                      <td className="py-2 font-medium text-cyan-300">{(metrics.random_forest.f1_score * 100).toFixed(1)}%</td>
+                      <td className="py-2 font-medium text-[#D4E3AE]">{(metrics.random_forest.f1_score * 100).toFixed(1)}%</td>
                       <td className="py-2">{(metrics.threshold_baseline.f1_score * 100).toFixed(1)}%</td>
                     </tr>
                     <tr>
@@ -209,19 +209,19 @@ export function PredictionEnginePage() {
               </div>
 
               <div className="grid grid-cols-4 gap-2 pt-2 text-center text-xs">
-                <div className="p-2 rounded-lg bg-slate-950 border border-slate-800">
+                <div className="p-2 rounded-lg bg-[#0A0E06] border border-[#2E3D1B]">
                   <div className="text-[10px] text-slate-500">TP</div>
                   <div className="font-semibold text-emerald-300">{metrics.random_forest.confusion_matrix.tp}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-slate-950 border border-slate-800">
+                <div className="p-2 rounded-lg bg-[#0A0E06] border border-[#2E3D1B]">
                   <div className="text-[10px] text-slate-500">TN</div>
                   <div className="font-semibold text-slate-200">{metrics.random_forest.confusion_matrix.tn}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-slate-950 border border-slate-800">
+                <div className="p-2 rounded-lg bg-[#0A0E06] border border-[#2E3D1B]">
                   <div className="text-[10px] text-slate-500">FP</div>
                   <div className="font-semibold text-amber-300">{metrics.random_forest.confusion_matrix.fp}</div>
                 </div>
-                <div className="p-2 rounded-lg bg-slate-950 border border-slate-800">
+                <div className="p-2 rounded-lg bg-[#0A0E06] border border-[#2E3D1B]">
                   <div className="text-[10px] text-slate-500">FN</div>
                   <div className="font-semibold text-rose-300">{metrics.random_forest.confusion_matrix.fn}</div>
                 </div>
@@ -236,14 +236,14 @@ export function PredictionEnginePage() {
       </div>
 
       {/* Recent Predictions Table */}
-      <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+      <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#2E3D1B] flex items-center justify-between">
           <h2 className="text-sm font-semibold text-white">Recent Predictions</h2>
           <span className="text-xs text-slate-400">Latest {Math.min(10, predictionHistory.length)} evaluations</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900/70 text-slate-400 uppercase tracking-wider">
+            <thead className="bg-[#1B2610]/70 text-slate-400 uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3">Time</th>
                 <th className="px-4 py-3">Current</th>
@@ -253,7 +253,7 @@ export function PredictionEnginePage() {
                 <th className="px-4 py-3">Explanation</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70 text-slate-300">
+            <tbody className="divide-y divide-[#2E3D1B]/70 text-slate-300">
               {predictionHistory.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-6 text-center text-slate-500">
@@ -265,12 +265,12 @@ export function PredictionEnginePage() {
                   .reverse()
                   .slice(0, 10)
                   .map((p) => (
-                    <tr key={p.id} className="hover:bg-slate-900/40">
+                    <tr key={p.id} className="hover:bg-[#1B2610]/40">
                       <td className="px-4 py-2.5 font-mono text-slate-400">
                         {formatShortTime(p.created_at)}
                       </td>
                       <td className="px-4 py-2.5">{p.current_state}</td>
-                      <td className="px-4 py-2.5 font-medium text-cyan-300">{p.predicted_state}</td>
+                      <td className="px-4 py-2.5 font-medium text-[#D4E3AE]">{p.predicted_state}</td>
                       <td className="px-4 py-2.5">{Math.round(p.degradation_probability * 100)}%</td>
                       <td className="px-4 py-2.5">{p.risk_level}</td>
                       <td className="px-4 py-2.5 text-slate-400 max-w-md truncate">{p.explanation}</td>

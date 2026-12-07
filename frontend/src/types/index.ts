@@ -30,6 +30,13 @@ export interface CourseSummary {
   progress_percent: number;
 }
 
+export interface QuizQuestionItem {
+  question: string;
+  options: string[];
+  correct_index: number;
+  explanation: string;
+}
+
 export interface LessonItem {
   id: number;
   course_id: number;
@@ -43,6 +50,7 @@ export interface LessonItem {
   quiz_question: string;
   quiz_options: string[];
   quiz_correct_index: number;
+  quiz_questions?: QuizQuestionItem[];
 }
 
 export interface CourseDetail extends CourseSummary {
@@ -68,6 +76,7 @@ export interface ProgressUpdatePayload {
   progress_percent?: number;
   notes?: string;
   selected_quiz_answer?: number;
+  quiz_answers?: number[];
   client_version?: number;
 }
 

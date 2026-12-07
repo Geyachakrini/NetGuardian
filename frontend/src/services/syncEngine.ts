@@ -100,6 +100,7 @@ export async function saveProgressOfflineFirst(
         progress_percent: payload.progress_percent,
         notes: payload.notes,
         selected_quiz_answer: payload.selected_quiz_answer,
+        quiz_answers: payload.quiz_answers,
         client_version: payload.client_version,
       });
       const syncedRecord: LocalProgressRecord = {
@@ -117,7 +118,9 @@ export async function saveProgressOfflineFirst(
   await offlineDb.progress.put(nextRecord);
 
   const opType =
-    payload.selected_quiz_answer !== undefined ? "quiz_submit" : "note_save";
+    payload.quiz_answers !== undefined || payload.selected_quiz_answer !== undefined
+      ? "quiz_submit"
+      : "note_save";
   const queueItem: SyncQueueItem = {
     operationId: generateKey("op"),
     idempotencyKey: generateKey("idem"),
@@ -132,6 +135,7 @@ export async function saveProgressOfflineFirst(
       progress_percent: payload.progress_percent,
       notes: payload.notes,
       selected_quiz_answer: payload.selected_quiz_answer,
+      quiz_answers: payload.quiz_answers,
     },
     createdAt: now,
     updatedAt: now,

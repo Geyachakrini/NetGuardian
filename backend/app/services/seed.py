@@ -22,10 +22,6 @@ def seed_initial_data(db: Session) -> None:
         user.password_hash = hash_password("password123")
         db.flush()
 
-    if db.query(Course).count() > 0:
-        db.commit()
-        return
-
     courses_payload = [
         {
             "slug": "distributed-systems-resilience",
@@ -172,10 +168,123 @@ def seed_initial_data(db: Session) -> None:
                 },
             ],
         },
+        {
+            "slug": "ml-realtime-telemetry",
+            "title": "Machine Learning for Real-Time Telemetry",
+            "description": (
+                "Engineer time-windowed network features without data leakage and benchmark Random Forest models against threshold baselines."
+            ),
+            "instructor": "Dr. Priya Raman",
+            "category": "Applied ML",
+            "difficulty": "Intermediate",
+            "estimated_hours": 4.5,
+            "lessons": [
+                {
+                    "order_index": 1,
+                    "title": "Time-Windowed Feature Engineering Without Leakage",
+                    "summary": "Compute rolling latency slopes, throughput trends, and jitter strictly from past observations.",
+                    "content_markdown": (
+                        "### Time-Windowed Feature Engineering\n\n"
+                        "Randomly shuffling sequential network samples leaks future state into training. "
+                        "Instead, split sessions chronologically and compute slopes (`np.polyfit`) strictly over trailing windows."
+                    ),
+                    "duration_minutes": 17,
+                    "estimated_size_kb": 460,
+                    "priority": "high",
+                    "quiz_question": "Why must sequential telemetry datasets use time-aware session splits instead of random row splits?",
+                    "quiz_options": [
+                        "Random splits reduce dataset file size",
+                        "Random splits leak correlated future observations into training",
+                        "Time-aware splits disable Scikit-learn",
+                        "Session splits remove latency features",
+                    ],
+                    "quiz_correct_index": 1,
+                },
+                {
+                    "order_index": 2,
+                    "title": "Evaluating Classifiers with Lead Time & FPR",
+                    "summary": "Measure precision, recall, F1-score, confusion matrices, and average warning lead time.",
+                    "content_markdown": (
+                        "### Evaluating Predictive Alerts\n\n"
+                        "Accuracy alone is misleading on imbalanced network traces. "
+                        "Track **False-Positive Rate**, **F1-score**, and **Prediction Lead Time** (seconds before degradation hits)."
+                    ),
+                    "duration_minutes": 15,
+                    "estimated_size_kb": 410,
+                    "priority": "medium",
+                    "quiz_question": "What does prediction lead time measure in NetGuardian?",
+                    "quiz_options": [
+                        "How long it takes to install Python packages",
+                        "How many seconds ahead of degradation the model raises an alert",
+                        "The total size of the SQLite file",
+                        "The browser viewport width",
+                    ],
+                    "quiz_correct_index": 1,
+                },
+            ],
+        },
+        {
+            "slug": "cloud-edge-caching",
+            "title": "Cloud & Edge Caching Strategies",
+            "description": (
+                "Combine Workbox Service Workers, HTTP GZip compression, and IndexedDB storage quotas for resilient web delivery."
+            ),
+            "instructor": "Liam O'Connor",
+            "category": "Cloud & Edge",
+            "difficulty": "Beginner",
+            "estimated_hours": 4.0,
+            "lessons": [
+                {
+                    "order_index": 1,
+                    "title": "Workbox Service Worker Routing Strategies",
+                    "summary": "Choose between CacheFirst, NetworkFirst, and StaleWhileRevalidate for static vs. API assets.",
+                    "content_markdown": (
+                        "### Workbox Routing Strategies\n\n"
+                        "- **Precache:** Immutable JS/CSS app shell bundles.\n"
+                        "- **NetworkFirst (with timeout):** Dynamic course & lesson APIs so fresh data wins online while cached data serves offline."
+                    ),
+                    "duration_minutes": 14,
+                    "estimated_size_kb": 380,
+                    "priority": "high",
+                    "quiz_question": "Which Workbox strategy tries the network first with a timeout before falling back to cache?",
+                    "quiz_options": [
+                        "NetworkOnly",
+                        "NetworkFirst",
+                        "CacheOnly",
+                        "NoOpStrategy",
+                    ],
+                    "quiz_correct_index": 1,
+                },
+                {
+                    "order_index": 2,
+                    "title": "Payload Compression & Storage Quotas",
+                    "summary": "Reduce wire transfer with GZip and enforce TTL expiration on local prefetch caches.",
+                    "content_markdown": (
+                        "### Compression & Storage Budgets\n\n"
+                        "Enabling `GZipMiddleware` shrinks JSON and lesson payloads dramatically on constrained links, "
+                        "while TTL metadata ensures local caches never exceed browser quotas."
+                    ),
+                    "duration_minutes": 13,
+                    "estimated_size_kb": 350,
+                    "priority": "medium",
+                    "quiz_question": "Why should a prefetch cache enforce a storage budget and TTL expiration?",
+                    "quiz_options": [
+                        "To prevent exhausting browser storage with stale assets",
+                        "To increase video bitrate to 8K",
+                        "To disable IndexedDB",
+                        "To block Service Worker registration",
+                    ],
+                    "quiz_correct_index": 0,
+                },
+            ],
+        },
     ]
 
     first_lesson_id: int | None = None
     for c_data in courses_payload:
+        existing_course = db.query(Course).filter(Course.slug == c_data["slug"]).first()
+        if existing_course is not None:
+            continue
         lessons_data = c_data.pop("lessons")
         course = Course(**c_data)
         db.add(course)
@@ -199,7 +308,7 @@ def seed_initial_data(db: Session) -> None:
             if first_lesson_id is None:
                 first_lesson_id = lesson.id
 
-    if first_lesson_id is not None:
+    if first_lesson_id is not None and db.query(UserProgress).filter(UserProgress.user_id == user.id).count() == 0:
         db.add(
             UserProgress(
                 user_id=user.id,

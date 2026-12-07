@@ -70,9 +70,9 @@ export function NetworkMonitorPage() {
           <button
             type="button"
             onClick={() => void probeNow()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#1B2610] hover:bg-[#2E3D1B] border border-[#3A4A22] text-xs font-medium text-slate-200 transition-colors"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-cyan-400" />
+            <RefreshCw className="w-3.5 h-3.5 text-[#9DBB5E]" />
             Probe Now
           </button>
           <button
@@ -81,7 +81,7 @@ export function NetworkMonitorPage() {
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors ${
               isMonitoring
                 ? "bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25"
-                : "bg-cyan-500 text-slate-950 hover:bg-cyan-400"
+                : "bg-[#6B8A3A] text-slate-950 hover:bg-[#7CA044]"
             }`}
           >
             {isMonitoring ? (
@@ -101,7 +101,7 @@ export function NetworkMonitorPage() {
 
       {/* Live Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400 flex items-center justify-between">
             <span>Connection</span>
             {isOnline ? (
@@ -120,10 +120,10 @@ export function NetworkMonitorPage() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400 flex items-center justify-between">
             <span>Latency (RTT)</span>
-            <Activity className="w-4 h-4 text-cyan-400" />
+            <Activity className="w-4 h-4 text-[#9DBB5E]" />
           </div>
           <div className="text-2xl font-semibold text-white mt-1.5">
             {latestSample ? `${latestSample.latency_ms} ms` : "—"}
@@ -133,7 +133,7 @@ export function NetworkMonitorPage() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400 flex items-center justify-between">
             <span>Jitter</span>
             <Radio className="w-4 h-4 text-blue-400" />
@@ -146,7 +146,7 @@ export function NetworkMonitorPage() {
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400 flex items-center justify-between">
             <span>Est. Throughput</span>
             <Gauge className="w-4 h-4 text-emerald-400" />
@@ -157,7 +157,7 @@ export function NetworkMonitorPage() {
           <div className="text-[11px] text-slate-500 mt-1">Resource Timing + Probe</div>
         </div>
 
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-4">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4">
           <div className="text-xs text-slate-400">Success / Failure Rate</div>
           <div className="text-2xl font-semibold text-white mt-1.5">
             {latestSample ? `${latestSample.success_rate}%` : "—"}
@@ -171,20 +171,20 @@ export function NetworkMonitorPage() {
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Latency & Jitter */}
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-5">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-5">
           <h2 className="text-sm font-semibold text-white mb-4">
             Live Latency &amp; Jitter (ms)
           </h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#1B2610" />
                 <XAxis dataKey="time" stroke="#64748b" fontSize={11} />
                 <YAxis stroke="#64748b" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0f172a",
-                    borderColor: "#334155",
+                    backgroundColor: "#121A0B",
+                    borderColor: "#2E3D1B",
                     borderRadius: "8px",
                     fontSize: "12px",
                   }}
@@ -193,7 +193,7 @@ export function NetworkMonitorPage() {
                   type="monotone"
                   dataKey="latency"
                   name="Latency (ms)"
-                  stroke="#06b6d4"
+                  stroke="#9DBB5E"
                   strokeWidth={2}
                   dot={false}
                 />
@@ -211,20 +211,20 @@ export function NetworkMonitorPage() {
         </div>
 
         {/* Throughput */}
-        <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-5">
+        <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-5">
           <h2 className="text-sm font-semibold text-white mb-4">
             Estimated Throughput (Mbps)
           </h2>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#1B2610" />
                 <XAxis dataKey="time" stroke="#64748b" fontSize={11} />
                 <YAxis stroke="#64748b" fontSize={11} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#0f172a",
-                    borderColor: "#334155",
+                    backgroundColor: "#121A0B",
+                    borderColor: "#2E3D1B",
                     borderRadius: "8px",
                     fontSize: "12px",
                   }}
@@ -245,20 +245,20 @@ export function NetworkMonitorPage() {
       </div>
 
       {/* Request Success vs Failure Rate */}
-      <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 p-5">
+      <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-5">
         <h2 className="text-sm font-semibold text-white mb-4">
           Request Success &amp; Failure Rate (%)
         </h2>
         <div className="h-56">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#1B2610" />
               <XAxis dataKey="time" stroke="#64748b" fontSize={11} />
               <YAxis domain={[0, 100]} stroke="#64748b" fontSize={11} />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#0f172a",
-                  borderColor: "#334155",
+                  backgroundColor: "#121A0B",
+                  borderColor: "#2E3D1B",
                   borderRadius: "8px",
                   fontSize: "12px",
                 }}
@@ -285,8 +285,8 @@ export function NetworkMonitorPage() {
       </div>
 
       {/* Recent Telemetry Table */}
-      <div className="rounded-xl bg-[#0b1120] border border-slate-800/80 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+      <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#2E3D1B] flex items-center justify-between">
           <h2 className="text-sm font-semibold text-white">Recent Network Measurements</h2>
           <span className="text-xs text-slate-400">
             Showing latest {Math.min(10, rollingSamples.length)} samples
@@ -294,7 +294,7 @@ export function NetworkMonitorPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900/70 text-slate-400 uppercase tracking-wider">
+            <thead className="bg-[#1B2610]/70 text-slate-400 uppercase tracking-wider">
               <tr>
                 <th className="px-4 py-3">Time</th>
                 <th className="px-4 py-3">Source</th>
@@ -305,7 +305,7 @@ export function NetworkMonitorPage() {
                 <th className="px-4 py-3">Effective Type</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70 text-slate-300">
+            <tbody className="divide-y divide-[#2E3D1B]/70 text-slate-300">
               {rollingSamples.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-6 text-center text-slate-500">
@@ -317,7 +317,7 @@ export function NetworkMonitorPage() {
                   .reverse()
                   .slice(0, 10)
                   .map((sample, idx) => (
-                    <tr key={`${sample.recorded_at}-${idx}`} className="hover:bg-slate-900/40">
+                    <tr key={`${sample.recorded_at}-${idx}`} className="hover:bg-[#1B2610]/40">
                       <td className="px-4 py-2.5 font-mono text-slate-400">
                         {formatShortTime(sample.recorded_at)}
                       </td>
@@ -326,7 +326,7 @@ export function NetworkMonitorPage() {
                           className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
                             sample.is_simulated
                               ? "bg-amber-500/10 text-amber-300 border border-amber-500/25"
-                              : "bg-cyan-500/10 text-cyan-300 border border-cyan-500/25"
+                              : "bg-[#6B8A3A]/10 text-[#D4E3AE] border border-[#6B8A3A]/25"
                           }`}
                         >
                           {sample.is_simulated ? "Simulated" : "Live Browser"}

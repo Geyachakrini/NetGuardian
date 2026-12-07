@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import { Shield, Sparkles } from "lucide-react";
+import { PulseTopologyBackground } from "../components/PulseTopologyBackground";
 import { useAuth } from "../context/AuthContext";
 
 export function LoginPage() {
@@ -30,7 +32,7 @@ export function LoginPage() {
           password,
         });
       }
-      navigate("/");
+      navigate("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
@@ -43,7 +45,7 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       await demoLogin();
-      navigate("/");
+      navigate("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Demo login failed");
     } finally {
@@ -52,10 +54,16 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070b14] text-slate-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl bg-[#0b1120] border border-slate-800/90 p-7 space-y-6 shadow-xl">
+    <div className="relative min-h-screen bg-[#0A0E06] text-slate-100 flex items-center justify-center p-4 overflow-hidden">
+      <PulseTopologyBackground />
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.45, ease: "easeOut" }}
+        className="relative z-10 w-full max-w-md rounded-2xl bg-[#121A0B]/85 backdrop-blur-md border border-[#2E3D1B]/90 p-7 space-y-6 shadow-2xl"
+      >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#6B8A3A] to-[#3A4A22] flex items-center justify-center">
             <Shield className="w-5 h-5 text-white" />
           </div>
           <div>
@@ -66,7 +74,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        <div className="flex rounded-lg bg-slate-950 p-1 border border-slate-800 text-xs font-medium">
+        <div className="flex rounded-lg bg-[#0A0E06] p-1 border border-[#2E3D1B] text-xs font-medium">
           <button
             type="button"
             onClick={() => {
@@ -74,7 +82,7 @@ export function LoginPage() {
               setError(null);
             }}
             className={`flex-1 py-2 rounded-md transition-colors ${
-              mode === "login" ? "bg-cyan-500 text-slate-950 font-semibold" : "text-slate-400"
+              mode === "login" ? "bg-[#6B8A3A] text-slate-950 font-semibold" : "text-slate-400"
             }`}
           >
             Sign In
@@ -86,7 +94,7 @@ export function LoginPage() {
               setError(null);
             }}
             className={`flex-1 py-2 rounded-md transition-colors ${
-              mode === "register" ? "bg-cyan-500 text-slate-950 font-semibold" : "text-slate-400"
+              mode === "register" ? "bg-[#6B8A3A] text-slate-950 font-semibold" : "text-slate-400"
             }`}
           >
             Create Account
@@ -109,7 +117,7 @@ export function LoginPage() {
                 value={emailOrUsername}
                 onChange={(e) => setEmailOrUsername(e.target.value)}
                 placeholder="alex.rivera"
-                className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-500/60"
+                className="w-full rounded-lg bg-[#0A0E06] border border-[#2E3D1B] px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#6B8A3A]/60"
               />
             </div>
           ) : (
@@ -122,7 +130,7 @@ export function LoginPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Priya Nair"
-                  className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-500/60"
+                  className="w-full rounded-lg bg-[#0A0E06] border border-[#2E3D1B] px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#6B8A3A]/60"
                 />
               </div>
               <div>
@@ -133,7 +141,7 @@ export function LoginPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="priya.nair"
-                  className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-500/60"
+                  className="w-full rounded-lg bg-[#0A0E06] border border-[#2E3D1B] px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#6B8A3A]/60"
                 />
               </div>
               <div>
@@ -144,7 +152,7 @@ export function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="priya@netguardian.edu"
-                  className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-500/60"
+                  className="w-full rounded-lg bg-[#0A0E06] border border-[#2E3D1B] px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#6B8A3A]/60"
                 />
               </div>
             </>
@@ -159,14 +167,14 @@ export function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-lg bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-500/60"
+              className="w-full rounded-lg bg-[#0A0E06] border border-[#2E3D1B] px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-[#6B8A3A]/60"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-colors disabled:opacity-50"
+            className="w-full py-2.5 rounded-lg bg-[#6B8A3A] hover:bg-[#7CA044] text-slate-950 font-semibold text-sm transition-colors disabled:opacity-50"
           >
             {submitting
               ? "Please wait..."
@@ -176,18 +184,26 @@ export function LoginPage() {
           </button>
         </form>
 
-        <div className="pt-4 border-t border-slate-800/80">
+        <div className="pt-4 border-t border-[#2E3D1B]/80 space-y-3">
           <button
             type="button"
             onClick={() => void handleDemoLogin()}
             disabled={submitting}
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-cyan-300 transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-lg bg-[#1B2610] hover:bg-[#2E3D1B] border border-[#3A4A22] text-xs font-medium text-[#D4E3AE] transition-colors"
           >
             <Sparkles className="w-3.5 h-3.5" />
             Demo Student Login (Alex Rivera)
           </button>
+          <div className="text-center">
+            <Link
+              to="/welcome"
+              className="text-[11px] text-slate-400 hover:text-[#D4E3AE] transition-colors"
+            >
+              ← Back to Launch Page
+            </Link>
+          </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
