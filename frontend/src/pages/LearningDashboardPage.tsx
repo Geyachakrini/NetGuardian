@@ -314,12 +314,13 @@ export function LearningDashboardPage() {
       {/* Lesson List + Active Lesson Workspace */}
       {lessons.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Lessons Sidebar */}
-          <div className="lg:col-span-4 rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4 space-y-2 self-start">
-            <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 px-2 pb-2 border-b border-[#2E3D1B]">
-              Course Lessons
-            </div>
-            {lessons.map((lesson) => {
+          {/* Left Sticky Column: Course Lessons + Lesson Notes */}
+          <div className="lg:col-span-4 lg:sticky lg:top-20 self-start space-y-5">
+            <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-4 space-y-2">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 px-2 pb-2 border-b border-[#2E3D1B]">
+                Course Lessons
+              </div>
+              {lessons.map((lesson) => {
               const prog = mergedProgressMap.get(lesson.id);
               const isActive = lesson.id === activeLesson?.id;
               const isCached = cachedLessonIds.has(lesson.id);
@@ -346,7 +347,11 @@ export function LearningDashboardPage() {
                     <div className="flex items-center gap-2.5 text-[11px] text-slate-400 mt-1">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="w-3 h-3" />
-                        {lesson.duration_minutes}m
+                        {lesson.duration_seconds
+                          ? `${Math.floor(lesson.duration_seconds / 60)}m ${String(
+                              lesson.duration_seconds % 60
+                            ).padStart(2, "0")}s`
+                          : `${lesson.duration_minutes}m`}
                       </span>
                       <span>{lesson.estimated_size_kb} KB</span>
                       <span className={isCached ? "text-emerald-400" : "text-slate-500"}>
@@ -357,9 +362,62 @@ export function LearningDashboardPage() {
                 </button>
               );
             })}
+            </div>
+
+            {/* Notes Editor */}
+            {activeLesson && (
+              <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-[#9DBB5E]" />
+                    Lesson Notes
+                  </h3>
+                  <div className="flex items-center gap-2 text-xs">
+                    {activeProgress && (
+                      <span
+                        className={
+                          activeProgress.syncStatus === "local_only"
+                            ? "text-amber-300"
+                            : activeProgress.syncStatus === "conflict"
+                            ? "text-rose-300"
+                            : "text-emerald-400"
+                        }
+                      >
+                        {activeProgress.syncStatus === "local_only"
+                          ? "Saved locally"
+                          : activeProgress.syncStatus === "conflict"
+                          ? "Sync conflict"
+                          : "Synchronized"}
+                      </span>
+                    )}
+                    {saveFeedback && (
+                      <span className="text-[#D4E3AE]">• {saveFeedback}</span>
+                    )}
+                  </div>
+                </div>
+                <textarea
+                  value={notesDraft}
+                  onChange={(e) => setNotesDraft(e.target.value)}
+                  rows={5}
+                  placeholder="Write your study notes here (saved offline automatically if disconnected)..."
+                  className="w-full rounded-lg bg-[#0A0E06] border border-[#2E3D1B] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-[#6B8A3A]/60"
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => void handleSaveNotes()}
+                    disabled={isSaving}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2E3D1B] hover:bg-[#3A4A22] text-slate-100 text-xs font-medium transition-colors disabled:opacity-50"
+                  >
+                    <Save className="w-3.5 h-3.5 text-[#9DBB5E]" />
+                    {isSaving ? "Saving..." : "Save Notes"}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* Active Lesson Content, Video, Notes & Quiz */}
+          {/* Active Lesson Content, Video & Quiz */}
           <div className="lg:col-span-8 space-y-5">
             {activeLesson ? (
               <>
@@ -401,56 +459,6 @@ export function LearningDashboardPage() {
                   lessonId={activeLesson.id}
                   courseId={activeLesson.course_id}
                 />
-
-                {/* Notes Editor */}
-                <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-6 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-[#9DBB5E]" />
-                      Lesson Notes
-                    </h3>
-                    <div className="flex items-center gap-2 text-xs">
-                      {activeProgress && (
-                        <span
-                          className={
-                            activeProgress.syncStatus === "local_only"
-                              ? "text-amber-300"
-                              : activeProgress.syncStatus === "conflict"
-                              ? "text-rose-300"
-                              : "text-emerald-400"
-                          }
-                        >
-                          {activeProgress.syncStatus === "local_only"
-                            ? "Saved locally (pending sync)"
-                            : activeProgress.syncStatus === "conflict"
-                            ? "Sync conflict detected"
-                            : "Synchronized"}
-                        </span>
-                      )}
-                      {saveFeedback && (
-                        <span className="text-[#D4E3AE]">• {saveFeedback}</span>
-                      )}
-                    </div>
-                  </div>
-                  <textarea
-                    value={notesDraft}
-                    onChange={(e) => setNotesDraft(e.target.value)}
-                    rows={4}
-                    placeholder="Write your study notes here (saved offline automatically if disconnected)..."
-                    className="w-full rounded-lg bg-[#0A0E06] border border-[#2E3D1B] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-[#6B8A3A]/60"
-                  />
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => void handleSaveNotes()}
-                      disabled={isSaving}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2E3D1B] hover:bg-[#3A4A22] text-slate-100 text-xs font-medium transition-colors disabled:opacity-50"
-                    >
-                      <Save className="w-3.5 h-3.5 text-[#9DBB5E]" />
-                      {isSaving ? "Saving..." : "Save Notes"}
-                    </button>
-                  </div>
-                </div>
 
                 {/* Multi-Question Checkpoint Assessment */}
                 <LessonQuizPanel

@@ -164,8 +164,8 @@ export function Layout() {
 
         <div className="p-4 border-t border-[#2E3D1B]/80 text-xs text-slate-400">
           <div className="flex items-center justify-between">
-            <span>Architecture</span>
-            <span className="text-slate-200 font-medium">Phase 7 (Complete)</span>
+            <span>Platform</span>
+            <span className="text-emerald-300 font-medium">Adaptive Active</span>
           </div>
           <div className="mt-1 text-[11px] text-slate-500">
             Telemetry: {latestSample ? `${latestSample.latency_ms} ms` : "Probing..."}

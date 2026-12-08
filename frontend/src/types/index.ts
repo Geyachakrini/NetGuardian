@@ -45,6 +45,7 @@ export interface LessonItem {
   summary: string;
   content_markdown: string;
   duration_minutes: number;
+  duration_seconds?: number;
   estimated_size_kb: number;
   priority: "critical" | "high" | "medium" | "low" | string;
   quiz_question: string;

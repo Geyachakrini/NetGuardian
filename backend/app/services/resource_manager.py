@@ -1,4 +1,4 @@
-from typing import Dict, List
+from typing import Dict, List, Tuple
 from sqlalchemy.orm import Session
 
 from app.models.learning import Lesson
@@ -8,6 +8,7 @@ from app.schemas.resources import (
     PrefetchPlanResponse,
     ResourceItem,
 )
+from app.services.generate_lecture_media import MEDIA_DIR
 
 PRIORITY_RANK: Dict[str, int] = {
     "critical": 0,
@@ -15,6 +16,19 @@ PRIORITY_RANK: Dict[str, int] = {
     "medium": 2,
     "low": 3,
 }
+
+MEDIA_VARIANT_SPECS: List[Tuple[str, str, str, int, int]] = [
+    ("480p", "480p Low-Bandwidth MP4 (Audio + Slides)", "medium", 7200, 2273),
+    ("720p", "720p Adaptive MP4 (Audio + Slides)", "low", 7200, 3255),
+    ("1080p", "1080p High Quality MP4 (Audio + Slides)", "low", 3600, 4150),
+]
+
+
+def _media_size_kb(lesson_id: int, quality: str, fallback_kb: int) -> int:
+    mp4_path = MEDIA_DIR / f"lesson_{lesson_id}_{quality}.mp4"
+    if mp4_path.exists():
+        return max(1, mp4_path.stat().st_size // 1024)
+    return fallback_kb
 
 
 def build_resource_catalog(db: Session) -> List[ResourceItem]:
@@ -47,42 +61,26 @@ def build_resource_catalog(db: Session) -> List[ResourceItem]:
                 lesson_id=lesson.id,
             )
         )
+        for quality, label, base_priority, ttl_seconds, fallback_kb in MEDIA_VARIANT_SPECS:
+            variant_priority = (
+                "high"
+                if quality == "480p" and lesson.priority == "critical"
+                else base_priority
+            )
+            resources.append(
+                ResourceItem(
+                    id=f"lesson-{lesson.id}-media-{quality}",
+                    title=f"Lesson {lesson.order_index}: {lesson.title} ({label})",
+                    resource_type="media_segment",
+                    priority=variant_priority,
+                    size_kb=_media_size_kb(lesson.id, quality, fallback_kb),
+                    ttl_seconds=ttl_seconds,
+                    url=f"/api/resources/media/{quality}?lesson_id={lesson.id}&course_id={lesson.course_id}",
+                    lesson_id=lesson.id,
+                    quality=quality,
+                )
+            )
 
-    # Adaptive video media variants (distinct actual downloadable assets)
-    resources.extend(
-        [
-            ResourceItem(
-                id="media-lesson-480p",
-                title="Lecture Video Stream (480p Low-Bandwidth MP4)",
-                resource_type="media_segment",
-                priority="high",
-                size_kb=2273,
-                ttl_seconds=7200,
-                url="/api/resources/media/480p",
-                quality="480p",
-            ),
-            ResourceItem(
-                id="media-lesson-720p",
-                title="Lecture Video Stream (720p Adaptive MP4)",
-                resource_type="media_segment",
-                priority="medium",
-                size_kb=3255,
-                ttl_seconds=7200,
-                url="/api/resources/media/720p",
-                quality="720p",
-            ),
-            ResourceItem(
-                id="media-lesson-1080p",
-                title="Lecture Video Stream (1080p High Quality MP4)",
-                resource_type="media_segment",
-                priority="low",
-                size_kb=4150,
-                ttl_seconds=3600,
-                url="/api/resources/media/1080p",
-                quality="1080p",
-            ),
-        ]
-    )
     return resources
 
 

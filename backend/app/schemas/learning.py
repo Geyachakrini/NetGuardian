@@ -26,6 +26,7 @@ class LessonBase(BaseModel):
     summary: str
     content_markdown: str
     duration_minutes: int
+    duration_seconds: Optional[int] = None
     estimated_size_kb: int
     priority: str
     quiz_question: str

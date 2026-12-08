@@ -1,12 +1,16 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import {
   Activity,
   ArrowRight,
   BookOpen,
-  CheckCircle2,
+  Cpu,
   Database,
+  FlaskConical,
   Gauge,
+  HardDriveDownload,
+  Layers,
   Server,
   ShieldCheck,
 } from "lucide-react";
@@ -38,6 +42,8 @@ export function OverviewPage() {
     queryFn: apiClient.getHealth,
     refetchInterval: 10000,
   });
+
+  const [chartMetric, setChartMetric] = useState<"latency" | "throughput">("latency");
 
   const coursesQuery = useQuery({
     queryKey: ["courses"],
@@ -109,7 +115,7 @@ export function OverviewPage() {
                   : "OFFLINE / UNREACHABLE"}
               </div>
               <p className="text-xs text-slate-400 mt-1">
-                Measured via Performance API &amp; backend probes. Prediction engine attaches in Phase 3.
+                Measured via Performance API &amp; backend probes with real-time Random Forest prediction.
               </p>
             </div>
           </div>
@@ -159,13 +165,41 @@ export function OverviewPage() {
         </div>
       </div>
 
-      {/* Real-time Latency Chart + Learning Summary */}
+      {/* Real-time Telemetry Chart + Learning Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-white">
-              Real-Time Network Performance (Latency ms)
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-3">
+              <h2 className="text-sm font-semibold text-white">
+                {chartMetric === "latency"
+                  ? "Real-Time Latency (ms)"
+                  : "Real-Time Throughput (Mbps)"}
+              </h2>
+              <div className="inline-flex rounded-md overflow-hidden border border-[#2E3D1B] text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setChartMetric("latency")}
+                  className={`px-2.5 py-1 transition-colors ${
+                    chartMetric === "latency"
+                      ? "bg-[#6B8A3A] text-slate-950 font-semibold"
+                      : "bg-[#0A0E06] text-slate-400 hover:text-white"
+                  }`}
+                >
+                  Latency
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChartMetric("throughput")}
+                  className={`px-2.5 py-1 transition-colors ${
+                    chartMetric === "throughput"
+                      ? "bg-[#6B8A3A] text-slate-950 font-semibold"
+                      : "bg-[#0A0E06] text-slate-400 hover:text-white"
+                  }`}
+                >
+                  Throughput
+                </button>
+              </div>
+            </div>
             <Link to="/monitor" className="text-xs text-[#9DBB5E] hover:text-[#D4E3AE]">
               Open Network Monitor →
             </Link>
@@ -186,10 +220,10 @@ export function OverviewPage() {
                 />
                 <Area
                   type="monotone"
-                  dataKey="latency"
-                  name="Latency (ms)"
-                  stroke="#9DBB5E"
-                  fill="#6B8A3A"
+                  dataKey={chartMetric}
+                  name={chartMetric === "latency" ? "Latency (ms)" : "Throughput (Mbps)"}
+                  stroke={chartMetric === "latency" ? "#9DBB5E" : "#34d399"}
+                  fill={chartMetric === "latency" ? "#6B8A3A" : "#10b981"}
                   fillOpacity={0.18}
                   strokeWidth={2}
                 />
@@ -218,30 +252,118 @@ export function OverviewPage() {
               Media: {adaptationPolicy?.media_quality ?? "1080p"} • {prefetchedIds.length} prefetched
             </div>
           </div>
+
+          <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-5">
+            <div className="text-xs text-slate-400">Jitter &amp; ML Horizon</div>
+            <div className="text-lg font-semibold text-white mt-1">
+              {latestSample ? `${latestSample.jitter_ms} ms jitter` : "Measuring..."}
+            </div>
+            <div className="text-xs text-slate-500 mt-1">
+              {latestPrediction
+                ? `Forecast: ${latestPrediction.predicted_state} (${latestPrediction.prediction_horizon_seconds}s horizon)`
+                : "15s prediction horizon"}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Implementation Roadmap Status */}
+      {/* Course Progress Snapshot */}
       <div className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 p-5">
-        <h2 className="text-sm font-semibold text-white">Incremental Build Status</h2>
-        <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div className="flex items-center gap-2.5 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-emerald-200">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Phase 1: Project Foundation, FastAPI, Database &amp; Learning Workspace</span>
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-sm font-semibold text-white">Active Learning Tracks</h2>
+            <p className="text-xs text-slate-400 mt-0.5">
+              Offline-ready courses with narrated lecture videos &amp; checkpoint quizzes
+            </p>
           </div>
-          <div className="flex items-center gap-2.5 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-emerald-200">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Phase 2: Browser Network Monitoring &amp; Telemetry APIs</span>
-          </div>
-          <div className="flex items-center gap-2.5 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-emerald-200">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Phase 3: Random Forest Degradation Predictor &amp; Baseline</span>
-          </div>
-          <div className="flex items-center gap-2.5 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-emerald-200">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Phase 4: Adaptive Decision Engine, Prefetch &amp; Media</span>
-          </div>
+          <Link to="/learning" className="text-xs text-[#9DBB5E] hover:text-[#D4E3AE]">
+            View All Courses →
+          </Link>
         </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {(coursesQuery.data ?? []).map((course) => (
+            <Link
+              key={course.id}
+              to="/learning"
+              className="p-4 rounded-lg bg-[#0A0E06]/70 border border-[#2E3D1B] hover:border-[#6B8A3A]/50 transition-colors flex flex-col justify-between gap-3"
+            >
+              <div>
+                <div className="text-[10px] uppercase tracking-wider text-[#9DBB5E] font-medium">
+                  {course.category} • {course.difficulty}
+                </div>
+                <div className="text-sm font-medium text-white mt-1 line-clamp-2">
+                  {course.title}
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                  <span>
+                    {course.completed_lessons}/{course.lesson_count} lessons
+                  </span>
+                  <span className="text-slate-200 font-medium">{course.progress_percent}%</span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-[#2E3D1B] overflow-hidden">
+                  <div
+                    className="h-full bg-[#6B8A3A] rounded-full transition-all"
+                    style={{ width: `${course.progress_percent}%` }}
+                  />
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      {/* Quick Navigation Modules */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Link
+          to="/prediction"
+          className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 hover:border-[#6B8A3A]/50 p-4 transition-colors"
+        >
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#D4E3AE]">
+            <Cpu className="w-4 h-4 text-[#9DBB5E]" />
+            Prediction Engine
+          </div>
+          <p className="text-xs text-slate-400 mt-1.5">
+            Inspect Random Forest feature importance &amp; 15s risk forecast.
+          </p>
+        </Link>
+        <Link
+          to="/resources"
+          className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 hover:border-[#6B8A3A]/50 p-4 transition-colors"
+        >
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#D4E3AE]">
+            <Layers className="w-4 h-4 text-[#9DBB5E]" />
+            Resource Manager
+          </div>
+          <p className="text-xs text-slate-400 mt-1.5">
+            Preview per-lesson narrated videos &amp; smart prefetch budgets.
+          </p>
+        </Link>
+        <Link
+          to="/simulation"
+          className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 hover:border-[#6B8A3A]/50 p-4 transition-colors"
+        >
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#D4E3AE]">
+            <FlaskConical className="w-4 h-4 text-[#9DBB5E]" />
+            Simulation Lab
+          </div>
+          <p className="text-xs text-slate-400 mt-1.5">
+            Inject latency, congestion, or packet loss to test adaptation.
+          </p>
+        </Link>
+        <Link
+          to="/offline"
+          className="rounded-xl bg-[#121A0B] border border-[#2E3D1B]/80 hover:border-[#6B8A3A]/50 p-4 transition-colors"
+        >
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#D4E3AE]">
+            <HardDriveDownload className="w-4 h-4 text-[#9DBB5E]" />
+            Offline Center
+          </div>
+          <p className="text-xs text-slate-400 mt-1.5">
+            Browse IndexedDB cached lessons &amp; offline sync readiness.
+          </p>
+        </Link>
       </div>
     </div>
   );

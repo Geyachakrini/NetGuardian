@@ -1,8 +1,11 @@
 import json
+import re
+import subprocess
 from datetime import datetime, timezone
-from typing import List
+from typing import Dict, List, Optional, Tuple
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session, joinedload
+import imageio_ffmpeg
 
 from app.core.deps import get_current_user, get_optional_user
 from app.database import get_db
@@ -16,9 +19,39 @@ from app.schemas.learning import (
     QuizQuestionItem,
     UserProfile,
 )
+from app.services.generate_lecture_media import MEDIA_DIR
 from app.services.quiz_bank import get_quiz_questions_for_lesson
 
 router = APIRouter(tags=["Learning"])
+
+_DURATION_CACHE: Dict[int, Tuple[float, int]] = {}
+
+
+def _get_lesson_video_duration_seconds(lesson_id: int) -> Optional[int]:
+    mp4_path = MEDIA_DIR / f"lesson_{lesson_id}_480p.mp4"
+    if not mp4_path.exists():
+        return None
+    mtime = mp4_path.stat().st_mtime
+    cached = _DURATION_CACHE.get(lesson_id)
+    if cached and cached[0] == mtime:
+        return cached[1]
+    try:
+        ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+        proc = subprocess.run(
+            [ffmpeg_exe, "-i", str(mp4_path)],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        match = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", proc.stderr)
+        if match:
+            hours, mins, secs = int(match.group(1)), int(match.group(2)), float(match.group(3))
+            total_seconds = max(1, round(hours * 3600 + mins * 60 + secs))
+            _DURATION_CACHE[lesson_id] = (mtime, total_seconds)
+            return total_seconds
+    except Exception:
+        return None
+    return None
 
 
 def _serialize_lesson(lesson: Lesson) -> LessonBase:
@@ -29,6 +62,12 @@ def _serialize_lesson(lesson: Lesson) -> LessonBase:
         primary_options,
         lesson.quiz_correct_index,
     )
+    actual_seconds = _get_lesson_video_duration_seconds(lesson.id)
+    effective_minutes = (
+        max(1, round(actual_seconds / 60))
+        if actual_seconds is not None
+        else lesson.duration_minutes
+    )
     return LessonBase(
         id=lesson.id,
         course_id=lesson.course_id,
@@ -36,7 +75,8 @@ def _serialize_lesson(lesson: Lesson) -> LessonBase:
         title=lesson.title,
         summary=lesson.summary,
         content_markdown=lesson.content_markdown,
-        duration_minutes=lesson.duration_minutes,
+        duration_minutes=effective_minutes,
+        duration_seconds=actual_seconds,
         estimated_size_kb=lesson.estimated_size_kb,
         priority=lesson.priority,
         quiz_question=lesson.quiz_question,
